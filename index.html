@@ -1,0 +1,2247 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Siemens Juwelen · Baden-Baden</title>
+<meta name="description" content="Siemens Juwelen in der Lichtentaler Straße 13, Baden-Baden. Trauringe, Brillanten und Schmuck mit persönlicher Beratung.">
+<meta name="theme-color" content="#1A1622">
+
+<!-- Für die Live-Version Schriften lokal einbinden (DSGVO). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&family=Hanken+Grotesk:wght@300..700&display=swap">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="image" href="images/fassade.jpg">
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+    "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.mjs"
+  }
+}
+</script>
+
+<style>
+/* =====================================================================
+   1. DESIGN-TOKENS
+   Alle Farben, Schriften, Größen, Abstände, Radien und Zeiten an einer Stelle.
+   ===================================================================== */
+:root {
+  /* Grundfarben */
+  --nacht: #1A1622;
+  --sandstein: #4A2A2C;
+  --champagner: #C9A96E;
+  --platin: #D9D6CF;
+  --elfenbein: #EFE8DC;
+
+  /* Abgeleitete Farben */
+  --nacht-85: rgba(26, 22, 34, .85);
+  --text-leise: #C9C2D3;          /* Nebentext auf Nacht: 10,3:1 */
+  --text-leise-hell: #4A4656;     /* Nebentext auf Platin: 6,3:1 */
+  --gold-dunkel: #6E5229;         /* Goldtext auf Platin: 5,0:1 */
+  --linie: rgba(201, 169, 110, .38);
+  --linie-hell: rgba(26, 22, 34, .22);
+  --focus: var(--champagner);
+  --navInk: #FFFFFF;              /* wird vom Slider gesetzt */
+  --focusHero: var(--champagner); /* Fokusfarbe im Hero, wird vom Slider gesetzt */
+
+  /* Schriften */
+  --serif: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
+  --sans: "Hanken Grotesk", system-ui, sans-serif;
+
+  /* Typo-Skala, Faktor 1,25 ab 17 px */
+  --fs--1: .85rem;     /* 13,6 */
+  --fs-0: 1.0625rem;   /* 17   */
+  --fs-1: 1.328rem;    /* 21,3 */
+  --fs-2: 1.66rem;     /* 26,6 */
+  --fs-3: 2.075rem;    /* 33,2 */
+  --fs-4: 2.594rem;    /* 41,5 */
+  --fs-5: 3.242rem;    /* 51,9 */
+  --lh-text: 1.6;
+  --measure: 68ch;
+
+  /* Abstände (4er-Raster) */
+  --s-1: .25rem; --s-2: .5rem; --s-3: .75rem; --s-4: 1rem; --s-5: 1.5rem;
+  --s-6: 2rem; --s-7: 3rem; --s-8: 4rem; --s-9: 6rem; --s-10: 8rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --section: clamp(4.5rem, 10vw, 8.5rem);
+  --nav-h: 68px;
+
+  /* Radien */
+  --r-pill: 999px;
+  --r-1: 2px;
+  --r-2: 4px;
+
+  /* Bewegung */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --dur-1: .2s;
+  --dur-2: .35s;
+  --dur-3: .45s;
+  --dur-4: .8s;
+}
+
+/* =====================================================================
+   2. BASIS
+   ===================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+html.is-locked { overflow: hidden; }
+body {
+  margin: 0;
+  background: var(--nacht);
+  color: var(--elfenbein);
+  font-family: var(--sans);
+  font-size: var(--fs-0);
+  line-height: var(--lh-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+h1, h2, h3 { margin: 0; font-weight: 500; }
+p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip {
+  position: fixed; left: var(--s-4); top: var(--s-4); z-index: 100;
+  padding: var(--s-3) var(--s-5); border-radius: var(--r-pill);
+  background: var(--elfenbein); color: var(--nacht); font-weight: 600; text-decoration: none;
+  transform: translate3d(0, -150%, 0); transition: transform var(--dur-2) var(--ease);
+}
+.skip:focus { transform: none; }
+
+/* Lenis (Smooth Scrolling) */
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+
+/* Gemeinsame Bausteine ------------------------------------------------ */
+.wrap { width: min(100% - 2 * var(--gutter), 1240px); margin-inline: auto; }
+.section { padding-block: var(--section); scroll-margin-top: var(--nav-h); }
+.section-head { max-width: var(--measure); margin-bottom: clamp(2.5rem, 6vw, 4.5rem); }
+.section-head::before {
+  content: ""; display: block; width: 48px; height: 1px;
+  background: var(--champagner); margin-bottom: var(--s-5);
+}
+.h2 {
+  font-family: var(--serif);
+  font-variation-settings: "opsz" 72;
+  font-weight: 500;
+  font-size: clamp(var(--fs-3), 4.4vw, var(--fs-5));
+  line-height: 1.08;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+.lead { margin-top: var(--s-5); color: var(--text-leise); max-width: 60ch; }
+.h3 {
+  font-family: var(--serif); font-variation-settings: "opsz" 36;
+  font-size: var(--fs-2); line-height: 1.15; font-weight: 500;
+}
+
+/* Hover-Unterstreichung: wächst von links nach rechts */
+.ulink {
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size var(--dur-2) var(--ease), color var(--dur-2) var(--ease);
+  padding-bottom: 2px;
+}
+.ulink:hover, .ulink:focus-visible { background-size: 100% 1px; }
+
+/* Buttons ---------------------------------------------------------- */
+.btn {
+  --b-bg: transparent; --b-ink: currentColor; --b-line: currentColor;
+  display: inline-flex; align-items: center; justify-content: center; gap: .5em;
+  min-height: 44px; padding: 0 1.5rem;
+  border-radius: var(--r-pill);
+  border: 1.5px solid var(--b-line);
+  background: var(--b-bg); color: var(--b-ink);
+  font: 600 .92rem/1 var(--sans); letter-spacing: .01em;
+  text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition:
+    background-color var(--dur-2) var(--ease), color var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease),
+    transform var(--dur-2) var(--ease);
+}
+.btn > span { display: inline-block; pointer-events: none; }
+.btn:hover, .btn:focus-visible { transform: translateY(-1px); }
+.btn-gold { --b-bg: var(--champagner); --b-ink: var(--nacht); --b-line: var(--champagner); }
+.btn-gold:hover, .btn-gold:focus-visible {
+  --b-bg: #D8BC86; --b-line: #D8BC86;
+  box-shadow: 0 6px 22px rgba(201, 169, 110, .28);
+}
+.btn-ghost { --b-ink: var(--elfenbein); --b-line: var(--linie); }
+.btn-ghost:hover, .btn-ghost:focus-visible {
+  --b-line: var(--champagner); --b-bg: rgba(201, 169, 110, .1);
+  box-shadow: 0 0 0 1px rgba(201, 169, 110, .2);
+}
+/* Magnet-Versatz über die eigene translate-Eigenschaft (getrennt vom Hover-Transform) */
+.magnetic, .magnetic > span { translate: var(--mx, 0) var(--my, 0); }
+
+/* =====================================================================
+   3. NAVIGATION
+   ===================================================================== */
+.nav {
+  --ink: var(--navInk);
+  position: fixed; inset: 0 0 auto 0; z-index: 50;
+  height: var(--nav-h);
+  color: var(--ink);
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color var(--dur-2) var(--ease), color var(--dur-3) var(--ease),
+    border-color var(--dur-2) var(--ease), transform var(--dur-3) var(--ease);
+}
+.nav.solid {
+  --ink: var(--elfenbein);
+  background: var(--nacht-85);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom-color: var(--linie);
+}
+.nav.is-hidden { transform: translate3d(0, -100%, 0); }
+.nav-inner {
+  height: 100%; display: flex; align-items: center; gap: var(--s-5);
+  padding-inline: clamp(1rem, 3vw, 2.25rem);
+}
+.logo {
+  display: inline-flex; align-items: center; gap: .7rem;
+  text-decoration: none; color: inherit; flex: none;
+}
+.mono {
+  font-family: var(--serif); font-variation-settings: "opsz" 96;
+  font-weight: 500; font-size: 1.75rem; line-height: 1; letter-spacing: -.02em;
+}
+.logo-word {
+  font-size: .95rem; letter-spacing: .02em; font-weight: 500;
+  padding-left: .7rem; border-left: 1px solid currentColor;
+  border-left-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+.nav-links-wrap { margin-left: auto; }
+.nav-links { display: flex; align-items: center; gap: clamp(1rem, 2vw, 2rem); font-size: .94rem; font-weight: 500; }
+.nav-links > li { position: relative; }
+.nav-links a, .dd-toggle { display: inline-flex; align-items: center; min-height: 44px; }
+.nav-links [aria-current="true"] { background-size: 100% 1px; }
+.dd-toggle { gap: .35rem; }
+.dd-toggle svg { transition: transform var(--dur-2) var(--ease); }
+.dd-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.dropdown {
+  position: absolute; left: 50%; top: calc(100% + 6px); min-width: 210px;
+  padding: var(--s-2); border-radius: var(--r-2);
+  background: var(--nacht); border: 1px solid var(--linie);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .35);
+  opacity: 0; visibility: hidden;
+  transform: translate3d(-50%, -6px, 0);
+  transition: opacity var(--dur-2) var(--ease), transform var(--dur-2) var(--ease), visibility 0s linear var(--dur-2);
+}
+.dropdown.open { opacity: 1; visibility: visible; transform: translate3d(-50%, 0, 0); transition-delay: 0s; }
+.dropdown a {
+  display: flex; padding: .55rem .9rem; border-radius: var(--r-1);
+  color: var(--elfenbein); text-decoration: none; min-height: 44px; align-items: center;
+  transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.dropdown a:hover, .dropdown a:focus-visible { background: rgba(201, 169, 110, .12); color: var(--champagner); outline-offset: -2px; }
+.nav-actions { display: flex; align-items: center; gap: var(--s-3); flex: none; }
+.wish {
+  position: relative; display: inline-flex; align-items: center; gap: .5rem;
+  min-height: 40px; padding: 0 1rem; border-radius: var(--r-pill);
+  border: 1.5px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 55%, transparent);
+  font-size: .9rem; font-weight: 600;
+  transition: border-color var(--dur-2) var(--ease), background-color var(--dur-2) var(--ease), transform var(--dur-2) var(--ease);
+}
+.wish:hover, .wish:focus-visible { border-color: var(--champagner); background: rgba(201, 169, 110, .12); transform: translateY(-1px); }
+.wish::before { content: ""; position: absolute; inset: -4px; }
+.badge {
+  position: absolute; right: -6px; top: -6px;
+  height: 19px; min-width: 19px; padding: 0 5px; border-radius: var(--r-pill);
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #FBF7F1; color: #1A1622;
+  font: 700 11px/1 var(--sans);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+}
+.btn-nav { min-height: 40px; padding: 0 1.15rem; font-size: .88rem; }
+.btn-nav:hover, .btn-nav:focus-visible { --b-bg: var(--champagner); --b-line: var(--champagner); --b-ink: var(--nacht); }
+.nav.solid .btn-nav { --b-bg: var(--champagner); --b-line: var(--champagner); --b-ink: var(--nacht); }
+.nav.solid .btn-nav:hover, .nav.solid .btn-nav:focus-visible { --b-bg: #D8BC86; --b-line: #D8BC86; }
+.menu-btn { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: var(--r-pill); }
+
+@media (max-width: 1024px) {
+  .nav-links, .btn-nav { display: none; }
+  .nav-actions { margin-left: auto; }
+  .menu-btn { display: inline-flex; }
+}
+@media (max-width: 400px) { .logo-word { display: none; } }
+
+/* Handy-Menü (Vollbild) */
+.mmenu {
+  position: fixed; inset: 0; z-index: 70;
+  background: var(--nacht); color: var(--elfenbein);
+  display: flex; flex-direction: column;
+  padding: var(--s-4) var(--gutter) var(--s-7);
+  opacity: 0; visibility: hidden;
+  transition: opacity var(--dur-3) var(--ease), visibility 0s linear var(--dur-3);
+}
+.mmenu.open { opacity: 1; visibility: visible; transition-delay: 0s; }
+.mmenu-top { display: flex; align-items: center; justify-content: space-between; height: 52px; }
+.mmenu nav { margin-top: var(--s-7); overflow-y: auto; }
+.mmenu-list > li { border-bottom: 1px solid var(--linie); }
+.mmenu-list a, .mmenu-acc {
+  display: flex; width: 100%; align-items: center; justify-content: space-between;
+  padding: var(--s-4) 0; min-height: 56px;
+  font-family: var(--serif); font-variation-settings: "opsz" 48; font-size: var(--fs-2); text-decoration: none;
+}
+.mmenu-sub { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--dur-3) var(--ease); }
+.mmenu-sub.open { grid-template-rows: 1fr; }
+.mmenu-sub > ul { overflow: hidden; }
+.mmenu-sub a { font-family: var(--sans); font-size: var(--fs-0); min-height: 44px; padding: var(--s-2) 0 var(--s-2) var(--s-4); color: var(--text-leise); }
+.mmenu-acc svg { transition: transform var(--dur-2) var(--ease); }
+.mmenu-acc[aria-expanded="true"] svg { transform: rotate(180deg); }
+.mmenu-cta { margin-top: auto; padding-top: var(--s-6); display: grid; gap: var(--s-3); }
+
+/* =====================================================================
+   4. HERO-SLIDER
+   Alle Maße im 1440×900-Design-Rahmen, skaliert über --u (gesetzt von fit()).
+   --ox/--oy: Versatz des Rahmens in px, --nu: Skalierung der Bedienelemente.
+   ===================================================================== */
+.hero {
+  --u: 1; --ox: 0; --oy: 0; --nu: 1;
+  position: relative; width: 100%; height: 100vh; height: 100svh; min-height: 520px;
+  overflow: hidden; background: var(--nacht);
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none; user-select: none;
+}
+.slide {
+  position: absolute; inset: 0; z-index: 1;
+  color: var(--ink);
+  visibility: hidden;
+}
+.slide.is-active { visibility: visible; }
+
+/* Bühne: Fläche, Spotlight, Kontaktschatten, unscharfe Randstücke, Objekt */
+.art { position: absolute; inset: 0; background: var(--stage); overflow: hidden; }
+.spot {
+  position: absolute;
+  left: calc(var(--ox) * 1px + 720px * var(--u));
+  top: calc(var(--oy) * 1px + 270px * var(--u));
+  width: calc(1500px * var(--u)); height: calc(1100px * var(--u));
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, var(--spotC) 0%, transparent 100%);
+}
+.shadow {
+  position: absolute;
+  left: calc(var(--ox) * 1px + 500px * var(--u));
+  top: calc(var(--oy) * 1px + var(--shy, 430) * 1px * var(--u));
+  width: calc(440px * var(--u)); height: calc(84px * var(--u));
+  background: center / 100% 100% no-repeat;
+}
+.blur {
+  position: absolute; opacity: .35;
+  width: calc(400px * var(--u)); aspect-ratio: 96 / 79;
+  top: calc(var(--oy) * 1px + 150px * var(--u));
+  background: center / 100% 100% no-repeat;
+}
+.blur-l { left: calc(var(--ox) * 1px - 150px * var(--u)); transform: rotate(-14deg) scale(1.15); }
+.blur-r { left: calc(var(--ox) * 1px + 1200px * var(--u)); transform: scaleX(-1) rotate(-9deg); top: calc(var(--oy) * 1px + 260px * var(--u)); }
+.hero.sm .blur { width: 62vw; top: calc(var(--oy) * 1px + 120px * var(--u)); }
+.hero.sm .blur-l { left: -38vw; }
+.hero.sm .blur-r { left: 76vw; top: calc(var(--oy) * 1px + 300px * var(--u)); }
+.obj { position: absolute; left: 0; top: 0; }
+.obj canvas { display: block; width: 100%; height: 100%; }
+.obj img {
+  position: absolute;
+  left: calc(var(--ox) * 1px + 470px * var(--u)); top: calc(var(--oy) * 1px + 60px * var(--u));
+  width: calc(500px * var(--u)); height: calc(410px * var(--u)); object-fit: contain;
+}
+/* Kanten-Verläufe */
+.art::after {
+  --ex: 0%; --ey: 0%; --eb: 0%;
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background:
+    linear-gradient(to right, var(--stage), transparent var(--ex)),
+    linear-gradient(to left, var(--stage), transparent var(--ex)),
+    linear-gradient(to bottom, var(--stage), transparent var(--ey)),
+    linear-gradient(to top, var(--stage), transparent var(--eb));
+}
+.hero.gx .art::after { --ex: 7%; }
+.hero.gy .art::after { --ey: 6%; --eb: 6%; }
+.hero.sm .art::after { --ey: 9%; --eb: 24%; }
+
+/* Gemeinsames WebGL-Canvas */
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; display: block; }
+.hero.no-gl #gl { display: none; }
+
+/* Textblock */
+.copy {
+  position: absolute; z-index: 4;
+  left: calc(var(--ox) * 1px + 320px * var(--u));
+  top: calc(var(--oy) * 1px + 491px * var(--u));
+  width: calc(801px * var(--u));
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  color: var(--ink);
+}
+.pill {
+  display: inline-flex; align-items: center;
+  height: calc(43px * var(--u)); padding: 0 calc(20px * var(--u));
+  border: calc(1.6px * var(--u)) solid var(--pill); border-radius: var(--r-pill);
+  color: var(--pill);
+  font: 500 calc(15px * var(--u)) / 1 var(--sans); letter-spacing: .04em;
+}
+.title {
+  margin-top: calc(14px * var(--u));
+  font-family: var(--serif); font-variation-settings: "opsz" 96; font-weight: 500;
+  font-size: calc(92px * var(--u)); line-height: calc(84px * var(--u)); letter-spacing: -.01em;
+  text-transform: uppercase;
+}
+.title > span { display: block; white-space: nowrap; }
+.text {
+  margin-top: calc(10px * var(--u));
+  font: 400 calc(16px * var(--u)) / calc(24px * var(--u)) var(--sans);
+  color: var(--muted);
+}
+.text > span { display: block; }
+.btns { display: flex; gap: calc(15px * var(--u)); margin-top: calc(18px * var(--u)); }
+.copy .btn {
+  width: calc(168px * var(--u)); height: calc(46px * var(--u)); min-height: 0; padding: 0;
+  font-size: calc(14px * var(--u)); border-width: calc(1.6px * var(--u));
+}
+.copy .btn.fill { --b-bg: var(--fill); --b-ink: var(--fillInk); --b-line: var(--fill); }
+.copy .btn.fill:hover, .copy .btn.fill:focus-visible {
+  --b-bg: color-mix(in srgb, var(--fill) 86%, #fff); --b-line: color-mix(in srgb, var(--fill) 86%, #fff);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--fill) 35%, transparent);
+}
+.copy .btn.line { --b-line: var(--line); --b-ink: var(--lineInk); }
+.copy .btn.line:hover, .copy .btn.line:focus-visible { --b-bg: color-mix(in srgb, var(--line) 16%, transparent); }
+@supports not (color: color-mix(in srgb, red, red)) {
+  .copy .btn.fill:hover, .copy .btn.fill:focus-visible { --b-bg: var(--fill); --b-line: var(--fill); }
+  .copy .btn.line:hover, .copy .btn.line:focus-visible { --b-bg: transparent; }
+}
+@media (pointer: coarse) { .copy .btn { min-height: 44px; } }
+.ghost { pointer-events: none; }
+.tr-run .copy, .tr-run .obj { will-change: transform, opacity; }
+
+/* Feste Bedienelemente */
+.arrow {
+  position: absolute; z-index: 6;
+  top: calc(var(--oy) * 1px + 367px * var(--u));
+  width: max(40px, calc(46px * var(--u))); height: max(40px, calc(46px * var(--u)));
+  border-radius: 50%; background: #FAF7F1; color: #1A1622;
+  display: grid; place-items: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .16);
+  transition: transform var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease);
+}
+.arrow::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; }
+.arrow:hover, .arrow:focus-visible { transform: scale(1.06); box-shadow: 0 4px 16px rgba(0, 0, 0, .22); }
+#prev { left: calc(20px * var(--nu)); }
+#next { right: calc(20px * var(--nu)); }
+.dashbar {
+  position: absolute; z-index: 6; left: 50%;
+  top: calc(var(--oy) * 1px + 843px * var(--u));
+  transform: translate(-50%, -50%);
+  display: flex; align-items: center;
+}
+#dashes { display: flex; gap: calc(8px * var(--u)); }
+.dash {
+  position: relative;
+  width: calc(46px * var(--u)); height: max(3px, calc(4px * var(--u)));
+  border-radius: 2px; background: var(--navInk); opacity: .32;
+  transition: opacity var(--dur-3) var(--ease), background-color var(--dur-3) var(--ease);
+}
+.dash::before { content: ""; position: absolute; inset: -10px -4px; }
+.dash[aria-selected="true"] { opacity: 1; }
+.dash:hover { opacity: .7; }
+#pause {
+  position: absolute; left: 100%; margin-left: max(24px, calc(118px * var(--u)));
+  width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center;
+  color: var(--navInk); border: 1.3px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 45%, transparent);
+  transition: border-color var(--dur-2) var(--ease), transform var(--dur-2) var(--ease), color var(--dur-3) var(--ease);
+}
+#pause::before { content: ""; position: absolute; inset: -7px; border-radius: 50%; }
+#pause:hover, #pause:focus-visible { border-color: currentColor; transform: scale(1.06); }
+#pause .i-play, #pause[aria-pressed="true"] .i-pause { display: none; }
+#pause[aria-pressed="true"] .i-play { display: block; }
+.hero :focus-visible { outline-color: var(--focusHero); }
+
+/* Kleines Layout: Handy und Tablet hochkant */
+.hero.sm .copy { left: 16px; right: 16px; width: auto; top: calc(var(--oy) * 1px + 505px * var(--u)); }
+.hero.sm .pill { height: 34px; padding: 0 16px; font-size: 12.5px; border-width: 1.4px; }
+.hero.sm .title { font-size: min(84px, 12.6vw); line-height: .9; margin-top: 14px; }
+.hero.sm .text { font-size: 15px; line-height: 22px; max-width: 30em; margin-top: 12px; }
+.hero.sm .text > span { display: inline; }
+.hero.sm .btns { gap: 12px; margin-top: 18px; }
+.hero.sm .copy .btn { width: auto; height: 44px; padding: 0 24px; font-size: 14.5px; border-width: 1.5px; }
+.hero.sm .dashbar { top: auto; bottom: 24px; transform: translateX(-50%); }
+.hero.sm #dashes { gap: 7px; }
+.hero.sm #pause { margin-left: 18px; }
+.hero.sm .dash { width: 34px; height: 3px; }
+.hero.sm .arrow { width: 40px; height: 40px; top: calc(var(--oy) * 1px + 300px * var(--u)); }
+.hero.sm #prev { left: 12px; }
+.hero.sm #next { right: 12px; }
+
+/* Merken-Flug */
+.fly {
+  position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none;
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .28));
+  transform-origin: 50% 50%; will-change: transform, opacity;
+}
+.fly canvas, .fly img { width: 100%; height: 100%; display: block; object-fit: contain; }
+.fly-dot { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #F6E3B4, #C9A96E 45%, #7A5C30 100%); }
+
+/* =====================================================================
+   5. ABSCHNITTE UNTER DEM HERO
+   ===================================================================== */
+
+/* Kollektion: ruhiges, asymmetrisches Raster */
+.grid-k {
+  display: grid; gap: clamp(.75rem, 1.6vw, 1.25rem);
+  grid-template-columns: repeat(12, 1fr);
+  grid-auto-rows: clamp(150px, 15vw, 210px);
+  grid-template-areas:
+    "a a a a a a a b b b b b"
+    "a a a a a a a b b b b b"
+    "a a a a a a a c c c c c"
+    "d d d d e e e e e f f f"
+    "d d d d e e e e e f f f";
+}
+.card {
+  --rx: 0deg; --ry: 0deg; --gx: 50%; --gy: 50%; --glare: 0;
+  position: relative; display: block; overflow: hidden;
+  border-radius: var(--r-2);
+  color: var(--elfenbein); text-decoration: none;
+  background:
+    radial-gradient(120% 90% at 28% 18%, rgba(201, 169, 110, .30), transparent 58%),
+    linear-gradient(160deg, var(--sandstein) 0%, #2A1B24 55%, var(--nacht) 100%);
+  outline: 1px solid rgba(201, 169, 110, .16); outline-offset: -1px;
+  transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+}
+.card:nth-child(1) { grid-area: a; }
+.card:nth-child(2) { grid-area: b; }
+.card:nth-child(3) { grid-area: c; }
+.card:nth-child(4) { grid-area: d; }
+.card:nth-child(5) { grid-area: e; }
+.card:nth-child(6) { grid-area: f; }
+.card:nth-child(3n+2) { background:
+    radial-gradient(110% 90% at 72% 20%, rgba(217, 214, 207, .20), transparent 58%),
+    linear-gradient(200deg, #2E2638 0%, var(--nacht) 100%); }
+.card img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  transition: transform var(--dur-4) var(--ease);
+}
+.card:hover img, .card:focus-visible img { transform: scale(1.04); }
+.card::before {
+  content: ""; position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(to top, rgba(26, 22, 34, .88) 0%, rgba(26, 22, 34, .25) 45%, transparent 70%);
+}
+.card::after { /* Goldglanz, folgt der Maus */
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: radial-gradient(40% 55% at var(--gx) var(--gy), rgba(233, 205, 150, .28), transparent 70%);
+  opacity: var(--glare);
+}
+.card-body { position: absolute; inset: auto 0 0 0; z-index: 3; padding: clamp(1.1rem, 2.4vw, 1.9rem); transform: translateZ(30px); }
+.card-body p { margin-top: var(--s-2); color: var(--text-leise); font-size: .95rem; line-height: 1.5; max-width: 38ch; }
+.card:nth-child(1) .h3 { font-size: var(--fs-4); }
+.card:focus-visible { outline: 2px solid var(--champagner); outline-offset: 3px; }
+
+/* Atelier & Service: zweispaltige Liste mit Champagner-Linien */
+.service { background: var(--sandstein); }
+.service .lead { color: #E3D6CC; }
+.slist { display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(2rem, 6vw, 6rem); }
+.slist li {
+  display: grid; grid-template-columns: minmax(9rem, 13rem) 1fr; gap: var(--s-4);
+  padding: var(--s-5) 0; border-top: 1px solid var(--linie);
+}
+.slist li:nth-last-child(-n+2) { border-bottom: 1px solid var(--linie); }
+.slist h3 { font-family: var(--serif); font-variation-settings: "opsz" 28; font-size: var(--fs-1); font-weight: 500; color: var(--champagner); }
+.slist p { color: #E3D6CC; }
+
+/* Über uns */
+.about-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+.facade {
+  position: relative; margin: 0; overflow: hidden; border-radius: var(--r-2);
+  aspect-ratio: 4 / 3;
+  background: radial-gradient(90% 80% at 40% 30%, rgba(201, 169, 110, .22), transparent 60%), linear-gradient(170deg, var(--sandstein), var(--nacht));
+}
+.facade img { width: 100%; height: 100%; object-fit: cover; object-position: 38% 50%; transition: transform var(--dur-4) var(--ease); }
+.facade:hover img { transform: scale(1.03); }
+.facade figcaption { position: absolute; left: var(--s-4); bottom: var(--s-3); font-size: var(--fs--1); color: var(--elfenbein); text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+.about-text .section-head { margin-bottom: var(--s-6); }
+.about-text p + p { margin-top: var(--s-4); }
+.about-text p { color: var(--text-leise); max-width: 58ch; }
+.about-text .btn { margin-top: var(--s-6); }
+
+/* Filialen (heller Abschnitt) */
+.branches { background: var(--platin); color: var(--nacht); --focus: var(--nacht); }
+.branches .section-head::before { background: var(--gold-dunkel); }
+.branches .lead { color: var(--text-leise-hell); }
+.bgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); }
+.branch { padding-top: var(--s-5); border-top: 1px solid var(--nacht); scroll-margin-top: calc(var(--nav-h) + 24px); }
+.branch .h3 { margin-bottom: var(--s-4); }
+.branch p, .branch dd { color: var(--text-leise-hell); }
+.branch .tag { display: inline-block; margin-bottom: var(--s-3); color: var(--gold-dunkel); font-size: var(--fs--1); font-weight: 600; }
+.branch a { color: var(--nacht); }
+.branch dl { margin: var(--s-4) 0 0; display: grid; gap: var(--s-1); }
+.branch dt { font-weight: 600; color: var(--nacht); margin-top: var(--s-3); }
+.branch dd { margin: 0; }
+
+/* Kontakt */
+.contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); }
+.contact-grid address { font-style: normal; font-size: var(--fs-1); line-height: 1.5; }
+.contact-grid .tel { display: inline-block; margin-top: var(--s-4); font-size: var(--fs-1); }
+.cbtns { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
+.hours { width: 100%; border-collapse: collapse; }
+.hours th, .hours td { text-align: left; vertical-align: top; padding: var(--s-4) 0; border-top: 1px solid var(--linie); font-weight: 400; }
+.hours tr:last-child th, .hours tr:last-child td { border-bottom: 1px solid var(--linie); }
+.hours th { color: var(--text-leise); padding-right: var(--s-5); }
+.hours td { font-variant-numeric: tabular-nums; }
+.hours-title { font-family: var(--serif); font-variation-settings: "opsz" 28; font-size: var(--fs-1); margin-bottom: var(--s-4); color: var(--champagner); font-weight: 500; }
+
+/* Footer */
+.footer { border-top: 1px solid var(--linie); padding-block: var(--s-8) var(--s-6); }
+.footer-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: var(--s-6); align-items: start; }
+.footer .mono { font-size: 2.6rem; color: var(--champagner); }
+.footer h2 { font-size: var(--fs--1); font-weight: 600; color: var(--text-leise); margin-bottom: var(--s-3); }
+.footer li + li { margin-top: var(--s-2); }
+.footer-base { margin-top: var(--s-7); padding-top: var(--s-5); border-top: 1px solid rgba(201, 169, 110, .18); color: var(--text-leise); font-size: var(--fs--1); }
+
+/* =====================================================================
+   6. SEITEN-INTERAKTIONEN
+   ===================================================================== */
+.cursor-light {
+  position: fixed; left: 0; top: 0; z-index: 40; pointer-events: none;
+  width: 500px; height: 500px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(201, 169, 110, .08), rgba(201, 169, 110, .03) 55%, transparent);
+  opacity: 0; will-change: transform, opacity;
+}
+.totop {
+  position: fixed; right: clamp(1rem, 3vw, 2rem); bottom: clamp(1rem, 3vw, 2rem); z-index: 45;
+  width: 52px; height: 52px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--nacht-85); color: var(--elfenbein);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .3);
+  opacity: 0; visibility: hidden; transform: translate3d(0, 12px, 0);
+  transition: opacity var(--dur-2) var(--ease), transform var(--dur-2) var(--ease), visibility 0s linear var(--dur-2);
+}
+.totop.show { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.totop:hover, .totop:focus-visible { transform: translateY(-2px); }
+.totop svg.ring { position: absolute; inset: 0; transform: rotate(-90deg); }
+.totop .ring-bg { stroke: rgba(201, 169, 110, .22); }
+.totop .ring-fg { stroke: var(--champagner); stroke-linecap: round; }
+
+/* Merkliste-Panel */
+.panel-wrap { position: fixed; inset: 0; z-index: 80; visibility: hidden; transition: visibility 0s linear var(--dur-3); }
+.panel-wrap.open { visibility: visible; transition-delay: 0s; }
+.panel-backdrop { position: absolute; inset: 0; background: rgba(12, 10, 16, .55); opacity: 0; transition: opacity var(--dur-3) var(--ease); }
+.panel-wrap.open .panel-backdrop { opacity: 1; }
+.panel {
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(420px, 100%);
+  background: var(--nacht); border-left: 1px solid var(--linie);
+  display: flex; flex-direction: column; padding: var(--s-5) var(--s-6) var(--s-6);
+  transform: translate3d(100%, 0, 0); transition: transform var(--dur-3) var(--ease);
+  overflow-y: auto;
+}
+.panel-wrap.open .panel { transform: none; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: var(--s-4); border-bottom: 1px solid var(--linie); }
+.panel-head h2 { font-family: var(--serif); font-variation-settings: "opsz" 48; font-size: var(--fs-2); }
+.icon-btn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; transition: background-color var(--dur-2) var(--ease); }
+.icon-btn:hover, .icon-btn:focus-visible { background: rgba(201, 169, 110, .14); }
+.panel-empty { margin-top: var(--s-6); color: var(--text-leise); }
+.panel-list li { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-4) 0; border-bottom: 1px solid rgba(201, 169, 110, .2); }
+.panel-list .n { font-family: var(--serif); font-variation-settings: "opsz" 28; font-size: var(--fs-1); }
+.panel-list .k { display: block; font-size: var(--fs--1); color: var(--text-leise); }
+.rm { min-height: 44px; padding: 0 .8rem; color: var(--text-leise); font-size: .9rem; }
+.rm:hover, .rm:focus-visible { color: var(--champagner); }
+.panel-foot { margin-top: auto; padding-top: var(--s-6); display: grid; gap: var(--s-4); justify-items: start; }
+.panel-foot p { font-size: var(--fs--1); color: var(--text-leise); }
+.panel-foot .ulink { font-size: .95rem; }
+
+/* Hinweis (Toast) */
+.toast {
+  position: fixed; left: 50%; top: calc(var(--nav-h) + 12px); z-index: 90;
+  padding: .6rem 1.1rem; border-radius: var(--r-pill);
+  background: #FBF7F1; color: var(--nacht); font-size: .9rem; font-weight: 600;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+  opacity: 0; transform: translate3d(-50%, -8px, 0); pointer-events: none;
+  transition: opacity var(--dur-2) var(--ease), transform var(--dur-2) var(--ease);
+}
+.toast.show { opacity: 1; transform: translate3d(-50%, 0, 0); }
+
+/* Scroll Reveals (nur mit JS und ohne reduzierte Bewegung) */
+.motion .reveal { opacity: 0; transform: translate3d(0, 18px, 0); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+.motion .reveal.in { opacity: 1; transform: none; }
+.motion .reveal-clip { clip-path: inset(100% 0 0 0); transition: clip-path 1.2s var(--ease); }
+.motion .reveal-clip.in { clip-path: inset(0 0 0 0); }
+
+/* =====================================================================
+   7. RESPONSIVE
+   ===================================================================== */
+@media (min-width: 1200px) { body { font-size: 1.125rem; } }
+@media (max-width: 1024px) {
+  .grid-k {
+    grid-template-columns: 1fr 1fr; grid-auto-rows: 240px;
+    grid-template-areas: "a a" "a a" "b c" "d e" "f f";
+  }
+  .slist { grid-template-columns: 1fr; }
+  .slist li:nth-last-child(2) { border-bottom: 0; }
+  .about-grid, .contact-grid { grid-template-columns: 1fr; }
+  .bgrid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .footer-grid > :first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .grid-k { grid-template-columns: 1fr; grid-auto-rows: 230px; grid-template-areas: "a" "a" "b" "c" "d" "e" "f"; }
+  .slist li { grid-template-columns: 1fr; gap: var(--s-1); }
+  .footer-grid { grid-template-columns: 1fr; }
+  .cbtns .btn { flex: 1 1 100%; }
+}
+
+/* =====================================================================
+   8. REDUZIERTE BEWEGUNG
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+
+<!-- ===================================================================
+     NAVIGATION
+     =================================================================== -->
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="logo" href="#top" aria-label="Siemens Juwelen, zum Seitenanfang">
+      <span class="mono" aria-hidden="true">ES</span>
+      <span class="logo-word" aria-hidden="true">Siemens Juwelen</span>
+    </a>
+
+    <nav aria-label="Hauptnavigation" class="nav-links-wrap">
+      <ul class="nav-links">
+        <li><a class="ulink" href="#kollektion" data-nav="kollektion">Kollektion</a></li>
+        <li><a class="ulink" href="#service" data-nav="service">Atelier &amp; Service</a></li>
+        <li><a class="ulink" href="#ueber-uns" data-nav="ueber-uns">Über uns</a></li>
+        <li class="dd">
+          <button class="dd-toggle ulink" type="button" aria-expanded="false" aria-controls="dd-filialen" data-nav="filialen">
+            Filialen
+            <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+          </button>
+          <ul class="dropdown" id="dd-filialen">
+            <li><a href="#filiale-baden-baden">Baden-Baden</a></li>
+            <li><a href="#filiale-duesseldorf">Düsseldorf</a></li>
+            <li><a href="#filiale-hildesheim">Hildesheim</a></li>
+          </ul>
+        </li>
+        <li><a class="ulink" href="#kontakt" data-nav="kontakt">Kontakt</a></li>
+      </ul>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="wish" id="wishBtn" type="button" aria-haspopup="dialog" aria-controls="wishPanel" aria-expanded="false" aria-label="Merkliste, 0 Stück">
+        <svg width="12" height="15" viewBox="0 0 12 15" aria-hidden="true"><path d="M1.2 1.2h9.6v12.2L6 10.4l-4.8 3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        <span>Merkliste</span>
+      </button>
+      <a class="btn btn-nav magnetic" href="#kontakt"><span>Termin vereinbaren</span></a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mmenu" aria-label="Menü öffnen">
+        <svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><path d="M0 1h22M6 11h16" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Handy-Menü -->
+<div class="mmenu" id="mmenu" role="dialog" aria-modal="true" aria-label="Menü">
+  <div class="mmenu-top">
+    <span class="mono" aria-hidden="true">ES</span>
+    <button class="icon-btn" type="button" data-mclose aria-label="Menü schließen">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="1.5"/></svg>
+    </button>
+  </div>
+  <nav aria-label="Menü">
+    <ul class="mmenu-list">
+      <li><a href="#kollektion">Kollektion</a></li>
+      <li><a href="#service">Atelier &amp; Service</a></li>
+      <li><a href="#ueber-uns">Über uns</a></li>
+      <li>
+        <button class="mmenu-acc" type="button" aria-expanded="false" aria-controls="macc">
+          Filialen
+          <svg width="14" height="8" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
+        <div class="mmenu-sub" id="macc">
+          <ul>
+            <li><a href="#filiale-baden-baden">Baden-Baden</a></li>
+            <li><a href="#filiale-duesseldorf">Düsseldorf</a></li>
+            <li><a href="#filiale-hildesheim">Hildesheim</a></li>
+          </ul>
+        </div>
+      </li>
+      <li><a href="#kontakt">Kontakt</a></li>
+    </ul>
+  </nav>
+  <div class="mmenu-cta">
+    <a class="btn btn-gold" href="#kontakt"><span>Termin vereinbaren</span></a>
+    <a class="btn btn-ghost" href="tel:+497221271225"><span>07221 / 27 12 25</span></a>
+  </div>
+</div>
+
+<main id="main" tabindex="-1">
+
+<!-- ===================================================================
+     HERO-SLIDER
+     Slide-Farben stehen direkt am Slide (leicht austauschbar).
+     =================================================================== -->
+<section class="hero" id="top" aria-roledescription="Karussell" aria-label="Ausgewählte Schmuckstücke">
+
+  <!-- Slide 1 · Trauringe -->
+  <div class="slide is-active" id="slide-1" role="group" aria-roledescription="Folie" aria-label="1 von 3: Trauringe"
+       data-key="trauringe" data-name="Trauringe" data-light="0" data-shadow="rgba(0,0,0,.62)"
+       style="--stage:#1A1622;--ink:#EFE8DC;--muted:#C9C2D3;--pill:#C9A96E;--fill:#C9A96E;--fillInk:#1A1622;--line:#C9A96E;--lineInk:#FFFFFF;--navInk:#FFFFFF;--spotC:rgba(239,232,220,.13);--shy:440">
+    <div class="art" aria-hidden="true">
+      <div class="spot"></div>
+      <div class="blur blur-l"></div><div class="blur blur-r"></div>
+      <div class="shadow"></div>
+      <div class="obj"></div>
+    </div>
+    <p class="sr-only">Zwei ineinanderliegende Trauringe aus Gelbgold auf dunkler Bühne.</p>
+    <!-- PLATZHALTER: vom Inhaber bestätigen -->
+    <div class="copy">
+      <span class="pill">Trauringe</span>
+      <h1 class="title"><span>Für</span><span>immer</span></h1>
+      <p class="text"><span>Trauringe in Gold und Platin, gefertigt für ein ganzes Leben.</span> <span>Persönlich beraten in Baden&#8209;Baden.</span></p>
+      <div class="btns">
+        <a class="btn fill magnetic" href="#kollektion"><span>Kollektion ansehen</span></a>
+        <button class="btn line magnetic" type="button" data-merken="0"><span>Merken</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 2 · Brillanten -->
+  <div class="slide" id="slide-2" role="group" aria-roledescription="Folie" aria-label="2 von 3: Brillanten"
+       data-key="brillanten" data-name="Brillanten" data-light="1" data-shadow="rgba(26,22,34,.38)"
+       style="--stage:#D9D6CF;--ink:#1A1622;--muted:#4A4656;--pill:#6E5229;--fill:#1A1622;--fillInk:#EFE8DC;--line:#1A1622;--lineInk:#1A1622;--navInk:#1A1622;--spotC:rgba(255,255,255,.75);--shy:445;--focusHero:#1A1622">
+    <div class="art" aria-hidden="true">
+      <div class="spot"></div>
+      <div class="blur blur-l"></div><div class="blur blur-r"></div>
+      <div class="shadow"></div>
+      <div class="obj"></div>
+    </div>
+    <p class="sr-only">Ein Solitärring aus Platin mit einem Brillanten in sechs Krappen auf heller Bühne.</p>
+    <!-- PLATZHALTER: vom Inhaber bestätigen -->
+    <div class="copy">
+      <span class="pill">Brillanten</span>
+      <h2 class="title"><span>Reines</span><span>Licht</span></h2>
+      <p class="text"><span>Brillanten, ausgewählt nach Schliff, Farbe und Reinheit.</span> <span>Wir nehmen uns Zeit für Ihre Wahl.</span></p>
+      <div class="btns">
+        <a class="btn fill magnetic" href="#kollektion"><span>Kollektion ansehen</span></a>
+        <button class="btn line magnetic" type="button" data-merken="1"><span>Merken</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 3 · Colliers & Anhänger -->
+  <div class="slide" id="slide-3" role="group" aria-roledescription="Folie" aria-label="3 von 3: Colliers und Anhänger"
+       data-key="colliers" data-name="Colliers &amp; Anhänger" data-light="0" data-shadow="rgba(0,0,0,.5)"
+       style="--stage:#2A1517;--ink:#F3E9DE;--muted:#D8C6B8;--pill:#D9B27A;--fill:#D9B27A;--fillInk:#2A1517;--line:#D9B27A;--lineInk:#FFFFFF;--navInk:#FFFFFF;--spotC:rgba(243,233,222,.13);--shy:455">
+    <div class="art" aria-hidden="true">
+      <div class="spot"></div>
+      <div class="blur blur-l"></div><div class="blur blur-r"></div>
+      <div class="shadow"></div>
+      <div class="obj"></div>
+    </div>
+    <p class="sr-only">Ein Anhänger mit Brillant in einer Zargenfassung aus Gelbgold an einer feinen Kette auf rotbrauner Bühne.</p>
+    <!-- PLATZHALTER: vom Inhaber bestätigen -->
+    <div class="copy">
+      <span class="pill">Colliers &amp; Anhänger</span>
+      <h2 class="title"><span>Nah am</span><span>Herzen</span></h2>
+      <p class="text"><span>Colliers und Anhänger, die man jeden Tag tragen möchte.</span> <span>Zeitlos, fein, mit Charakter.</span></p>
+      <div class="btns">
+        <a class="btn fill magnetic" href="#kollektion"><span>Kollektion ansehen</span></a>
+        <button class="btn line magnetic" type="button" data-merken="2"><span>Merken</span></button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <button class="arrow" id="prev" type="button" aria-label="Vorheriges Schmuckstück" aria-controls="slide-1 slide-2 slide-3">
+    <svg width="9" height="15" viewBox="0 0 9 15" aria-hidden="true"><path d="M7.5 1.5l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+  </button>
+  <button class="arrow" id="next" type="button" aria-label="Nächstes Schmuckstück" aria-controls="slide-1 slide-2 slide-3">
+    <svg width="9" height="15" viewBox="0 0 9 15" aria-hidden="true"><path d="M1.5 1.5l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+  </button>
+
+  <div class="dashbar">
+    <div id="dashes" role="tablist" aria-label="Schmuckstück wählen">
+      <button class="dash" type="button" role="tab" aria-selected="true" aria-controls="slide-1" aria-label="Trauringe"></button>
+      <button class="dash" type="button" role="tab" aria-selected="false" aria-controls="slide-2" aria-label="Brillanten" tabindex="-1"></button>
+      <button class="dash" type="button" role="tab" aria-selected="false" aria-controls="slide-3" aria-label="Colliers und Anhänger" tabindex="-1"></button>
+    </div>
+    <button id="pause" type="button" aria-pressed="false" aria-label="Automatischen Wechsel anhalten">
+      <svg class="i-pause" width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M1.5 0v10M6.5 0v10" stroke="currentColor" stroke-width="1.6"/></svg>
+      <svg class="i-play" width="9" height="10" viewBox="0 0 9 10" aria-hidden="true"><path d="M1 .8v8.4L8.2 5z" fill="currentColor"/></svg>
+    </button>
+  </div>
+  <p class="sr-only" id="live" aria-live="polite"></p>
+</section>
+
+<!-- ===================================================================
+     KOLLEKTION
+     =================================================================== -->
+<section class="section" id="kollektion" aria-labelledby="h-kollektion">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 class="h2" id="h-kollektion">Kollektion</h2>
+      <!-- PLATZHALTER: vom Inhaber bestätigen -->
+      <p class="lead">Eine Auswahl aus unserem Sortiment. Vieles zeigen wir Ihnen am liebsten im Geschäft, in Ruhe und im richtigen Licht.</p>
+    </div>
+    <!-- PLATZHALTER: Kategorien, Texte und Bilder vom Inhaber bestätigen -->
+    <div class="grid-k">
+      <a class="card" href="#kontakt">
+        <img src="images/kollektion-1.jpg" alt="Trauringe aus unserer Kollektion" loading="lazy" decoding="async" onerror="this.remove()">
+        <div class="card-body"><h3 class="h3">Trauringe</h3><p>In Gelbgold, Weißgold und Platin, auf Wunsch mit Gravur.</p></div>
+      </a>
+      <a class="card" href="#kontakt">
+        <img src="images/kollektion-2.jpg" alt="Verlobungsringe aus unserer Kollektion" loading="lazy" decoding="async" onerror="this.remove()">
+        <div class="card-body"><h3 class="h3">Verlobungsringe</h3><p>Schlicht oder mit Stein, passend zu Ihrer Geschichte.</p></div>
+      </a>
+      <a class="card" href="#kontakt">
+        <img src="images/kollektion-3.jpg" alt="Brillantschmuck aus unserer Kollektion" loading="lazy" decoding="async" onerror="this.remove()">
+        <div class="card-body"><h3 class="h3">Brillantschmuck</h3><p>Steine, die wir gemeinsam mit Ihnen auswählen.</p></div>
+      </a>
+      <a class="card" href="#kontakt">
+        <img src="images/kollektion-4.jpg" alt="Colliers und Anhänger aus unserer Kollektion" loading="lazy" decoding="async" onerror="this.remove()">
+        <div class="card-body"><h3 class="h3">Colliers &amp; Anhänger</h3><p>Feine Ketten für jeden Tag und für besondere Abende.</p></div>
+      </a>
+      <a class="card" href="#kontakt">
+        <img src="images/kollektion-5.jpg" alt="Ohrschmuck aus unserer Kollektion" loading="lazy" decoding="async" onerror="this.remove()">
+        <div class="card-body"><h3 class="h3">Ohrschmuck</h3><p>Von zarten Steckern bis zu Creolen.</p></div>
+      </a>
+      <a class="card" href="#kontakt">
+        <img src="images/kollektion-6.jpg" alt="Uhren aus unserer Kollektion" loading="lazy" decoding="async" onerror="this.remove()">
+        <div class="card-body"><h3 class="h3">Uhren</h3><p>Ausgewählte Uhren und der Service dazu.</p></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================
+     ATELIER & SERVICE
+     =================================================================== -->
+<section class="section service" id="service" aria-labelledby="h-service">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 class="h2" id="h-service">Atelier &amp; Service</h2>
+      <!-- PLATZHALTER: vom Inhaber bestätigen -->
+      <p class="lead">Schmuck begleitet einen lange. Wir kümmern uns darum, dass er schön bleibt, und beraten Sie gern zu jedem Stück.</p>
+    </div>
+    <!-- PLATZHALTER: Leistungen und Beschreibungen vom Inhaber bestätigen -->
+    <ul class="slist">
+      <li><h3>Reparatur</h3><p>Wir richten Fassungen, Ketten und Verschlüsse wieder her.</p></li>
+      <li><h3>Gravur</h3><p>Namen, Daten oder ein paar persönliche Worte.</p></li>
+      <li><h3>Umarbeitung</h3><p>Aus geerbtem Schmuck entsteht ein Stück, das zu Ihnen passt.</p></li>
+      <li><h3>Schätzung</h3><p>Eine Bewertung Ihres Schmucks, etwa für Versicherung oder Nachlass.</p></li>
+      <li><h3>Batteriewechsel</h3><p>Für Ihre Uhr, auf Wunsch mit Prüfung der Dichtungen.</p></li>
+      <li><h3>Reinigung</h3><p>Gold und Steine werden schonend gereinigt und geprüft.</p></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================================================================
+     ÜBER UNS
+     =================================================================== -->
+<section class="section" id="ueber-uns" aria-labelledby="h-ueber">
+  <div class="wrap about-grid">
+    <figure class="facade reveal-clip">
+      <img src="images/fassade.jpg" width="1873" height="732" alt="Die Fassade von Siemens Juwelen in der Lichtentaler Straße: rotbrauner Sandstein, goldenes Schmuckgitter über dem Eingang und große Schaufenster" loading="lazy" decoding="async" onerror="this.remove()">
+      <figcaption>Lichtentaler Str. 13, Baden-Baden</figcaption>
+    </figure>
+    <div class="about-text">
+      <div class="section-head reveal">
+        <h2 class="h2" id="h-ueber">In der Lichtentaler Straße</h2>
+      </div>
+      <!-- PLATZHALTER: Text über das Geschäft vom Inhaber bestätigen -->
+      <p>Hinter der Fassade aus rotem Sandstein und goldenem Schmuckgitter liegt unser Geschäft, mitten in Baden-Baden. Hier beraten wir Sie persönlich und ohne Eile.</p>
+      <p>Ob Trauringe, der erste Brillant oder die Frage, was aus einem geerbten Stück werden kann: Wir hören zu, zeigen Ihnen Möglichkeiten und finden mit Ihnen das Passende.</p>
+      <p>Gern nehmen wir uns zu einem vereinbarten Termin besonders viel Zeit für Sie.</p>
+      <a class="btn btn-ghost magnetic" href="#kontakt"><span>Termin vereinbaren</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================
+     FILIALEN (heller Abschnitt)
+     =================================================================== -->
+<section class="section branches" id="filialen" aria-labelledby="h-filialen" data-light>
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 class="h2" id="h-filialen">Unsere Filialen</h2>
+      <p class="lead">Siemens Juwelen finden Sie in Baden-Baden, Düsseldorf und Hildesheim.</p>
+    </div>
+    <div class="bgrid">
+      <article class="branch" id="filiale-baden-baden">
+        <span class="tag">Stammhaus</span> <!-- PLATZHALTER: Bezeichnung vom Inhaber bestätigen -->
+        <h3 class="h3">Baden-Baden</h3>
+        <p>Lichtentaler Str. 13<br>76530 Baden-Baden</p>
+        <p><a class="ulink" href="tel:+497221271225">07221 / 27 12 25</a></p>
+        <dl>
+          <dt>Mo – Fr</dt><dd>09:30 – 13:00 und 14:00 – 18:30 Uhr</dd>
+          <dt>Sa</dt><dd>09:30 – 18:00 Uhr</dd>
+          <dt>So</dt><dd>geschlossen</dd>
+        </dl>
+      </article>
+      <!-- PLATZHALTER: Adresse, Telefon und Öffnungszeiten Düsseldorf vom Inhaber bestätigen -->
+      <article class="branch" id="filiale-duesseldorf">
+        <span class="tag">Filiale</span>
+        <h3 class="h3">Düsseldorf</h3>
+        <p>Straße und Hausnummer<br>PLZ Düsseldorf</p>
+        <p>Telefon folgt</p>
+        <dl><dt>Öffnungszeiten</dt><dd>folgen</dd></dl>
+      </article>
+      <!-- PLATZHALTER: Adresse, Telefon und Öffnungszeiten Hildesheim vom Inhaber bestätigen -->
+      <article class="branch" id="filiale-hildesheim">
+        <span class="tag">Filiale</span>
+        <h3 class="h3">Hildesheim</h3>
+        <p>Straße und Hausnummer<br>PLZ Hildesheim</p>
+        <p>Telefon folgt</p>
+        <dl><dt>Öffnungszeiten</dt><dd>folgen</dd></dl>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================
+     KONTAKT
+     =================================================================== -->
+<section class="section" id="kontakt" aria-labelledby="h-kontakt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 class="h2" id="h-kontakt">Besuchen Sie uns</h2>
+      <p class="lead">Kommen Sie einfach vorbei oder rufen Sie an. Für eine ausführliche Beratung vereinbaren wir gern einen Termin mit Ihnen.</p>
+    </div>
+    <div class="contact-grid">
+      <div>
+        <address>
+          Siemens Juwelen<br>
+          Lichtentaler Str. 13<br>
+          76530 Baden-Baden
+        </address>
+        <a class="tel ulink" href="tel:+497221271225">07221 / 27 12 25</a>
+        <div class="cbtns">
+          <a class="btn btn-gold magnetic" href="tel:+497221271225"><span>Anrufen</span></a>
+          <a class="btn btn-ghost magnetic" href="https://www.google.com/maps/dir/?api=1&amp;destination=Lichtentaler+Str.+13,+76530+Baden-Baden" target="_blank" rel="noopener"><span>Route planen</span><span class="sr-only"> (öffnet Google Maps in neuem Tab)</span></a>
+        </div>
+      </div>
+      <div>
+        <h3 class="hours-title">Öffnungszeiten</h3>
+        <table class="hours">
+          <caption class="sr-only">Öffnungszeiten in Baden-Baden</caption>
+          <tbody>
+            <tr><th scope="row">Montag – Freitag</th><td>09:30 – 13:00 Uhr<br>14:00 – 18:30 Uhr</td></tr>
+            <tr><th scope="row">Samstag</th><td>09:30 – 18:00 Uhr</td></tr>
+            <tr><th scope="row">Sonntag</th><td>geschlossen</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================================================================
+     FOOTER
+     =================================================================== -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <span class="mono" aria-hidden="true">ES</span>
+        <p style="margin-top:var(--s-3)">Siemens Juwelen<br>Lichtentaler Str. 13, 76530 Baden-Baden</p>
+      </div>
+      <nav aria-labelledby="f-filialen">
+        <h2 id="f-filialen">Filialen</h2>
+        <ul>
+          <li><a class="ulink" href="#filiale-baden-baden">Baden-Baden</a></li>
+          <li><a class="ulink" href="#filiale-duesseldorf">Düsseldorf</a></li>
+          <li><a class="ulink" href="#filiale-hildesheim">Hildesheim</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="f-info">
+        <h2 id="f-info">Informationen</h2>
+        <ul>
+          <li><a class="ulink" href="#kontakt">Kontakt</a></li>
+          <!-- PLATZHALTER: Impressum und Datenschutz als eigene Seiten anlegen -->
+          <li><a class="ulink" href="impressum.html">Impressum</a></li>
+          <li><a class="ulink" href="datenschutz.html">Datenschutz</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="footer-base">© <span id="year">2026</span> Siemens Juwelen</p>
+  </div>
+</footer>
+
+<!-- Merkliste -->
+<div class="panel-wrap" id="wishPanel" role="dialog" aria-modal="true" aria-labelledby="wishTitle">
+  <div class="panel-backdrop" data-close></div>
+  <div class="panel" data-lenis-prevent>
+    <div class="panel-head">
+      <h2 id="wishTitle">Ihre Merkliste</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Merkliste schließen">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+    <p class="panel-empty">Noch nichts gemerkt. Tippen Sie bei einem Stück auf Merken.</p>
+    <ul class="panel-list"></ul>
+    <div class="panel-foot">
+      <p>Wir melden uns bei Ihnen und zeigen Ihnen die Stücke gern im Geschäft.</p>
+      <a class="btn btn-gold" id="askBtn" href="#kontakt"><span>Beratung anfragen</span></a>
+      <a class="ulink" href="#kontakt" data-close>Oder direkt zum Kontakt</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="cursor-light" aria-hidden="true"></div>
+<button class="totop" id="totop" type="button" aria-label="Nach oben">
+  <svg class="ring" width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+    <circle class="ring-bg" cx="26" cy="26" r="24" fill="none" stroke-width="1.5"/>
+    <circle class="ring-fg" cx="26" cy="26" r="24" fill="none" stroke-width="1.5" stroke-dasharray="150.8" stroke-dashoffset="150.8"/>
+  </svg>
+  <svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M6 13V1M1 6l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+</button>
+
+<script type="module">
+/* =====================================================================
+   0. GRUNDLAGEN
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches && !RM;
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const easeOut = x => 1 - Math.pow(1 - clamp(x), 3);
+const easeInOut = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+
+// Weiches Nachziehen per rAF: step() läuft pro Frame, solange es true liefert
+const follow = step => {
+  let id = 0;
+  const tick = () => { id = 0; if (step()) id = requestAnimationFrame(tick); };
+  return () => { if (!id) id = requestAnimationFrame(tick); };
+};
+
+const MAIL = 'info@beispiel.de'; // PLATZHALTER: E-Mail-Adresse vom Inhaber bestätigen
+
+document.documentElement.classList.toggle('motion', !RM);
+$('#year').textContent = new Date().getFullYear();
+
+const hero = $('#top');
+const slides = $$('.slide', hero);
+const copies = slides.map(s => $('.copy', s));
+const dashes = $$('.dash', hero);
+const glCanvas = $('#gl');
+const nav = $('#nav');
+const DUR = 3.47;               // Dauer der Entrance-Animation in Sekunden
+const N = slides.length;
+
+/* =====================================================================
+   1. LAYOUT / fit()
+   Rechnet den 1440×900-Rahmen auf den Bildschirm um.
+   ===================================================================== */
+const L = { W: 0, H: 0, u: 1, ox: 0, oy: 0, nu: 1, small: false };
+
+function fit() {
+  const W = hero.clientWidth, H = hero.clientHeight;
+  const small = W <= 820 || H > W;
+  hero.classList.toggle('sm', small);
+  let u, ox, oy, nu;
+  if (!small) {
+    const contain = Math.min(W / 1440, H / 900), cover = Math.max(W / 1440, H / 900);
+    nu = Math.min(W / 1440, Math.max(H / 900, .8));
+    u = Math.min(cover, contain * 1.12, (H - 68 * nu) / 790);
+    ox = (W - 1440 * u) / 2;
+    oy = Math.min((H - 900 * u) / 2, H - 870 * u);
+  } else {
+    const copyH = Math.max(240, ...copies.map(c => c.offsetHeight));
+    const navH = 64, dashH = 64;
+    u = Math.min(W / 600, (H - navH - dashH - copyH - 8) / 425);
+    ox = W / 2 - 728 * u;
+    oy = navH + Math.max(0, (H - navH - dashH - (425 * u + copyH)) / 2) - 80 * u;
+    nu = Math.max(.62, Math.min(W / 760, 1));
+  }
+  const same = W === L.W && H === L.H && u === L.u;
+  Object.assign(L, { W, H, u, ox, oy, nu, small });
+  const s = hero.style;
+  s.setProperty('--u', u.toFixed(5));
+  s.setProperty('--ox', ox.toFixed(2));
+  s.setProperty('--oy', oy.toFixed(2));
+  s.setProperty('--nu', nu.toFixed(4));
+  hero.classList.toggle('gx', ox > .5);
+  hero.classList.toggle('gy', oy > .5);
+  if (G.ok && !same) { G.resize(); requestFrame(); }
+}
+
+let fitRaf = 0;
+addEventListener('resize', () => {
+  if (!fitRaf) fitRaf = requestAnimationFrame(() => { fitRaf = 0; fit(); });
+});
+
+/* Weicher Kontaktschatten: einmal in ein kleines Canvas gezeichnet, dann als Bild */
+function drawShadows() {
+  slides.forEach(sl => {
+    const c = document.createElement('canvas'); c.width = 160; c.height = 40;
+    const x = c.getContext('2d');
+    x.translate(80, 20); x.scale(1, .25);
+    const g = x.createRadialGradient(0, 0, 0, 0, 0, 80);
+    g.addColorStop(0, sl.dataset.shadow); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(0, 0, 80, 0, Math.PI * 2); x.fill();
+    $('.shadow', sl).style.backgroundImage = `url(${c.toDataURL()})`;
+  });
+}
+
+/* =====================================================================
+   2. 3D-SZENE (Three.js)
+   Ein Renderer, ein Canvas, eine Gruppe pro Slide.
+   ===================================================================== */
+const G = { ok: false };
+const FIT_H = 2.4, FIT_W = FIT_H * 500 / 410;   // Objekt-Rahmen in Welt-Einheiten
+
+async function initGL(libs) {
+  // WebGL vorab prüfen, damit Three.js keine Fehler in die Konsole schreibt
+  try {
+    const t = document.createElement('canvas');
+    const ctx = t.getContext('webgl2') || t.getContext('webgl');
+    if (!ctx) return false;
+    ctx.getExtension('WEBGL_lose_context')?.loseContext();
+  } catch { return false; }
+
+  const loaded = await libs;
+  if (!loaded) return false;
+  const [THREE, { RoomEnvironment }] = loaded;
+
+  const V2 = THREE.Vector2, V3 = THREE.Vector3;
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  } catch { return false; }
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1;
+  renderer.setClearColor(0x000000, 0);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 1.5 : 2));
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+  pmrem.dispose();
+
+  const camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
+
+  // Warmes Spotlicht von oben links für Glanzkanten
+  const key = new THREE.SpotLight(0xffe2b4, 220, 0, .55, .7, 2);
+  key.position.set(-4.5, 6.5, 6);
+  scene.add(key, key.target);
+  // Zweites Licht für den Lichtreflex (Slide 1)
+  const sweep = new THREE.SpotLight(0xfff2d8, 0, 0, .35, .6, 2);
+  sweep.position.set(-5, 3, 6);
+  scene.add(sweep, sweep.target);
+
+  /* ---------- Materialien ---------- */
+  const gold = new THREE.MeshPhysicalMaterial({ color: 0xE6C27A, metalness: 1, roughness: .14, clearcoat: .3, clearcoatRoughness: .12 });
+  const goldBrushed = new THREE.MeshPhysicalMaterial({ color: 0xE6C27A, metalness: 1, roughness: .35, clearcoat: .15, clearcoatRoughness: .4 });
+  const platin = new THREE.MeshPhysicalMaterial({ color: 0xE4E4E8, metalness: 1, roughness: .18 });
+  // Innenwelt der Steine: eine Kugel mit hellen und dunklen Streifen, die nur im
+  // Transmissions-Durchgang gezeichnet wird. So bricht der Schliff echtes Hell-Dunkel.
+  const innerTex = (() => {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+    const x = c.getContext('2d');
+    x.fillStyle = '#26232c'; x.fillRect(0, 0, 256, 128);
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 40; i++) {
+      x.fillStyle = i % 3 ? `rgba(255,255,255,${.55 + rnd() * .45})` : `rgba(255,236,200,${.5 + rnd() * .4})`;
+      x.fillRect(rnd() * 256, rnd() * 128, 6 + rnd() * 34, 3 + rnd() * 16);
+    }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const innerMat = new THREE.MeshBasicMaterial({ map: innerTex, side: THREE.BackSide, toneMapped: false });
+  const innerGeo = new THREE.SphereGeometry(1.35, 24, 16);
+  function addInner(stone) {
+    const m = new THREE.Mesh(innerGeo, innerMat);
+    m.onBeforeRender = r => { const t = r.getRenderTarget() !== null; innerMat.colorWrite = t; innerMat.depthWrite = t; };
+    stone.add(m);
+  }
+  const diamondMat = () => {
+    const m = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff, metalness: 0, roughness: 0, transmission: 1, ior: 2.42, thickness: 1.2,
+      iridescence: .2, iridescenceIOR: 1.3, specularIntensity: 1, envMapIntensity: 2.5, flatShading: true
+    });
+    if ('dispersion' in m) m.dispersion = 4;
+    return m;
+  };
+
+  /* ---------- Geometrien (prozedural) ---------- */
+  // Ring: abgerundetes Rechteck-Profil mit Komfort-Innenseite, gedreht um die Y-Achse
+  function ringGeo(ri, w, h, seg = 128) {
+    const r = Math.min(.05, w * .38, h * .3), c = .022, pts = [], A = 6;
+    const rin = ri + c, ro = ri + w, hh = h / 2;
+    const arc = (cx, cy, a0, a1) => { for (let i = 0; i <= A; i++) { const a = a0 + (a1 - a0) * i / A; pts.push(new V2(cx + r * Math.cos(a), cy + r * Math.sin(a))); } };
+    arc(ro - r, -hh + r, -Math.PI / 2, 0);
+    arc(ro - r, hh - r, 0, Math.PI / 2);
+    arc(rin + r, hh - r, Math.PI / 2, Math.PI);
+    for (let i = 1; i < 10; i++) { const t = i / 10; pts.push(new V2(rin - c * Math.sin(Math.PI * t), lerp(hh - r, -hh + r, t))); }
+    arc(rin + r, -hh + r, Math.PI, Math.PI * 1.5);
+    pts.push(pts[0].clone());
+    const g = new THREE.LatheGeometry(pts.reverse(), seg);
+    g.rotateX(Math.PI / 2);   // Band steht zur Kamera
+    return g;
+  }
+  // Brillant: Lathe mit 16 Segmenten, flache Facetten ergeben den Schliff
+  function brilliantGeo() {
+    const p = [[0, -.86], [.995, -.035], [1, 0], [.995, .035], [.8, .2], [.53, .35], [0, .35]];
+    return new THREE.LatheGeometry(p.map(([x, y]) => new V2(x, y)), 16);
+  }
+  const brilliant = brilliantGeo();
+  // Krappe: schmaler Zylinder, oben abgerundet
+  const prongCyl = new THREE.CylinderGeometry(.034, .042, 1, 12, 1, true); prongCyl.translate(0, .5, 0);
+  const prongTip = new THREE.SphereGeometry(.038, 14, 10);
+  function prong(len, mat) {
+    const g = new THREE.Group();
+    const c = new THREE.Mesh(prongCyl, mat); c.scale.y = len;
+    const t = new THREE.Mesh(prongTip, mat); t.position.y = len;
+    g.add(c, t); return g;
+  }
+
+  /* ---------- Gruppen-Aufbau ---------- */
+  // root (Normierung) > pivot (Parallaxe) > content
+  function makeSlot() {
+    const root = new THREE.Group(), pivot = new THREE.Group(), content = new THREE.Group();
+    root.add(pivot); pivot.add(content); root.visible = false; scene.add(root);
+    return { root, pivot, content, fit: [] };
+  }
+  // Kleine Elemente, die von hinten auf ihre Plätze gleiten
+  function floaters(o, list, from, t0, stagger, dur) {
+    o.floaters = list.map((m, i) => ({ m, to: m.position.clone(), rot: m.rotation.clone(), sc: m.scale.x, d: t0 + i * stagger, dur }));
+    o.floatFrom = from;
+  }
+  function applyFloaters(o, s) {
+    for (const f of o.floaters) {
+      const q = easeOut((s - f.d) / f.dur);
+      f.m.position.lerpVectors(o.floatFrom, f.to, q);
+      f.m.scale.setScalar(f.sc * Math.max(q, 1e-4));
+      f.m.rotation.set(f.rot.x + (1 - q) * 2, f.rot.y + (1 - q) * 3, f.rot.z);
+    }
+  }
+
+  /* Slide 1 · Trauringe ------------------------------------------- */
+  function buildRings() {
+    const o = makeSlot(), C = o.content;
+    const geo = ringGeo(1, .13, .32);
+    const a = new THREE.Mesh(geo, gold); a.position.set(-.5, 0, 0);
+    const bWrap = new THREE.Group(); bWrap.position.set(.5, 0, 0);
+    const b = new THREE.Mesh(geo, goldBrushed); b.rotation.x = 1.12; bWrap.add(b);
+    C.add(a, bWrap);
+    C.rotation.set(.32, -.42, .14);
+    const spGeo = new THREE.OctahedronGeometry(.055);
+    const sparks = [];
+    const P = [[-2.05, .9, .2], [-1.75, -.85, .4], [-1.1, 1.45, -.3], [.9, 1.5, .3], [2.0, .75, -.2], [1.85, -.95, .35], [.15, -1.35, .5]];
+    for (const p of P) { const m = new THREE.Mesh(spGeo, gold); m.position.set(...p); m.rotation.set(p[0], p[1], 0); C.add(m); sparks.push(m); }
+    o.fit = [a, b, ...sparks];
+    floaters(o, sparks, new V3(0, 0, -1.2), 1.55, .07, .85);
+    o.apply = s => {
+      // Ring B fällt, dreht sich eine halbe Umdrehung und federt gedämpft ein
+      const p = clamp(s / .95);
+      let y = 3.4 * (1 - p * p);
+      if (s > .95) { const t = s - .95; y = -.15 * Math.exp(-5.2 * t) * Math.sin(13 * t); }
+      bWrap.position.y = y;
+      bWrap.rotation.y = Math.PI * (1 - easeOut(p));
+      bWrap.rotation.z = s > .95 ? .05 * Math.exp(-5 * (s - .95)) * Math.sin(11 * (s - .95)) : 0;
+      applyFloaters(o, s);
+    };
+    o.lights = s => {
+      // Lichtreflex wandert einmal über das Gold (0,8 s)
+      const q = clamp((s - 2.55) / .8);
+      sweep.intensity = q > 0 && q < 1 ? 520 * Math.sin(Math.PI * q) : 0;
+      sweep.position.set(lerp(-6, 6, easeInOut(q)), 2.6, 5.5);
+    };
+    return o;
+  }
+
+  /* Slide 2 · Brillanten ------------------------------------------ */
+  function buildSolitaire() {
+    const o = makeSlot(), C = o.content;
+    const shank = new THREE.Mesh(ringGeo(1, .1, .22), platin);
+    const head = new THREE.Group(); head.position.y = 1.04;
+    const basket = new THREE.Mesh(new THREE.TorusGeometry(.27, .03, 12, 48), platin);
+    basket.rotation.x = Math.PI / 2; basket.position.y = .2;
+    head.add(basket);
+    const dMat = diamondMat();
+    const stone = new THREE.Mesh(brilliant, dMat); stone.scale.setScalar(.56); addInner(stone);
+    const seatY = .56;                      // Rundiste über dem Kopf
+    head.add(stone);
+    const prongs = [];
+    for (let k = 0; k < 6; k++) {
+      const th = k / 6 * Math.PI * 2 + Math.PI / 6;
+      const pv = new THREE.Group(); pv.position.set(.2 * Math.cos(th), 0, .2 * Math.sin(th)); pv.rotation.y = -th;
+      const tilt = new THREE.Group(); tilt.add(prong(.66, platin)); pv.add(tilt);
+      head.add(pv); prongs.push(tilt);
+    }
+    C.add(shank, head);
+    const loose = [];
+    const P = [[-1.85, .25, -.3], [1.75, 1.15, -.4], [1.45, -.85, .3]];
+    for (const p of P) { const m = new THREE.Mesh(brilliant, dMat); addInner(m); m.scale.setScalar(.17); m.position.set(...p); m.rotation.set(.5 + p[0], p[1], .3); C.add(m); loose.push(m); }
+    C.rotation.set(.34, -.55, 0);
+    o.fit = [shank, head, ...loose];
+    floaters(o, loose, new V3(0, .4, -1.3), 2.15, .12, .9);
+    const LEAN = .5, OPEN = .55;
+    o.apply = s => {
+      const p = clamp(s / 1.1);
+      stone.position.y = seatY + 2.7 * (1 - easeOut(p));
+      stone.rotation.y = (1 - easeOut(p)) * 1.6;
+      const q = easeInOut((s - 1.0) / .55);
+      prongs.forEach(t => (t.rotation.z = -(LEAN + OPEN * (1 - q))));
+      applyFloaters(o, s);
+    };
+    o.lights = s => {
+      // Stein blitzt einmal auf
+      const b = Math.sin(Math.PI * clamp((s - 1.6) / .6)) ** 2;
+      dMat.envMapIntensity = 2.5 + 4 * b;
+      renderer.toneMappingExposure = 1 + .32 * b;
+    };
+    return o;
+  }
+
+  /* Slide 3 · Colliers & Anhänger --------------------------------- */
+  function buildPendant() {
+    const o = makeSlot(), C = o.content;
+    const swing = new THREE.Group(); swing.position.y = 2.6;   // Aufhängepunkt oben
+    C.add(swing);
+    const pend = new THREE.Group(); pend.position.y = -3.25; swing.add(pend);
+    const stone = new THREE.Mesh(brilliant, diamondMat()); stone.scale.setScalar(.46); addInner(stone); stone.rotation.x = Math.PI / 2; stone.position.z = .03;
+    const bezel = new THREE.Mesh(ringGeo(.455, .07, .26, 96), gold);
+    const cupPts = [[0, -.42], [.18, -.38], [.4, -.12], [.47, 0]].map(([x, y]) => new V2(x, y));
+    const cup = new THREE.Mesh(new THREE.LatheGeometry(cupPts, 48), gold); cup.rotation.x = Math.PI / 2;
+    const bail = new THREE.Mesh(new THREE.TorusGeometry(.11, .028, 12, 32), gold);
+    bail.position.y = .62; bail.rotation.y = Math.PI / 2;
+    pend.add(stone, bezel, cup, bail);
+    // Kette: InstancedMesh aus Torus-Gliedern entlang einer hängenden Kurve
+    const link = new THREE.TorusGeometry(.04, .011, 6, 14); link.scale(1.45, 1, 1);
+    const curves = [-1, 1].map(sx => new THREE.QuadraticBezierCurve3(new V3(sx * .62, 0, -.1), new V3(sx * .55, -2.1, 0), new V3(sx * .05, -2.55, 0)));
+    const per = 44, chain = new THREE.InstancedMesh(link, gold, per * 2);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), qt = new THREE.Quaternion(), X = new V3(1, 0, 0);
+    let n = 0;
+    for (const cv of curves) {
+      for (let i = 0; i < per; i++) {
+        const t = (i + .5) / per, pos = cv.getPointAt(t), tan = cv.getTangentAt(t).normalize();
+        q.setFromUnitVectors(X, tan);
+        if (i % 2) q.multiply(qt.setFromAxisAngle(X, Math.PI / 2));  // jedes zweite Glied 90° gedreht
+        m4.compose(pos, q, new V3(1, 1, 1)); chain.setMatrixAt(n++, m4);
+      }
+    }
+    chain.frustumCulled = false;
+    swing.add(chain);
+    const beadGeo = new THREE.SphereGeometry(.05, 16, 12);
+    const beads = [];
+    const P = [[-1.15, .15, .2], [-.95, -.85, -.2], [-.7, .95, -.3], [1.15, .35, .1], [.95, -.75, .3], [.75, 1.0, -.2], [.05, -1.15, .25]];
+    for (const p of P) { const m = new THREE.Mesh(beadGeo, gold); m.position.set(p[0], p[1] - .65, p[2]); C.add(m); beads.push(m); }
+    C.rotation.set(.05, -.3, 0);
+    o.fit = [pend, ...beads];
+    floaters(o, beads, new V3(0, -.65, -1.1), 2.3, .08, .85);
+    o.apply = s => {
+      // Gedämpfte Pendelbewegung, 2–3 sichtbare Ausschläge
+      const th = 1.05 * Math.exp(-s / .95) * Math.cos(2 * Math.PI * s / 1.2) * (1 - smooth((s - 2.7) / .77));
+      swing.rotation.z = th;
+      applyFloaters(o, s);
+    };
+    o.lights = () => {};
+    return o;
+  }
+
+  const objs = [buildRings(), buildSolitaire(), buildPendant()];
+
+  // Normierung: jedes Objekt so skalieren, dass es den Objekt-Rahmen füllt
+  const box = new THREE.Box3(), tmp = new THREE.Box3();
+  function fitBox(o) {
+    box.makeEmpty();
+    o.root.updateMatrixWorld(true);
+    o.fit.forEach(m => box.union(tmp.setFromObject(m)));
+    return box;
+  }
+  for (const o of objs) {
+    o.apply(DUR);
+    o.root.position.set(0, 0, 0); o.root.scale.setScalar(1);
+    const b = fitBox(o), size = b.getSize(new V3()), c = b.getCenter(new V3());
+    const k = Math.min(FIT_H / size.y, FIT_W / size.x);
+    o.root.scale.setScalar(k); o.root.position.copy(c).multiplyScalar(-k);
+  }
+
+  /* ---------- Kamera, Größe, Rendern ---------- */
+  function resize() {
+    const { W, H, u, ox, oy } = L;
+    renderer.setSize(W, H, false);
+    const ppw = (410 * u) / FIT_H;                          // px pro Welt-Einheit
+    const D = H / (2 * Math.tan(camera.fov * Math.PI / 360) * ppw);
+    camera.aspect = W / H;
+    camera.position.set(0, 0, D); camera.lookAt(0, 0, 0);
+    camera.near = Math.max(.1, D - 10); camera.far = D + 10;
+    const cx = ox + 720 * u, cy = oy + 265 * u;             // Mitte des Objekt-Rahmens
+    camera.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H);
+    camera.updateProjectionMatrix();
+    dirty = true;
+  }
+  const render = () => { renderer.render(scene, camera); dirty = false; };
+  const show = i => objs.forEach((o, j) => (o.root.visible = j === i));
+  // Gemeinsame Lichtwerte zurücksetzen; jedes Slide setzt nur, was es animiert
+  const resetLights = () => { renderer.toneMappingExposure = 1; sweep.intensity = 0; };
+
+  // Bildschirm-Rechteck eines Objekts (für Merken-Flug), in Hero-Koordinaten
+  const corner = new V3();
+  function screenRect(i) {
+    const b = fitBox(objs[i]);
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let k = 0; k < 8; k++) {
+      corner.set(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z).project(camera);
+      const x = (corner.x + 1) / 2 * L.W, y = (1 - corner.y) / 2 * L.H;
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+    const m = .06 * (x1 - x0);
+    x0 = clamp(x0 - m, 0, L.W); x1 = clamp(x1 + m, 0, L.W); y0 = clamp(y0 - m, 0, L.H); y1 = clamp(y1 + m, 0, L.H);
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  }
+  // Ausschnitt des aktuellen Bildes in ein 2D-Canvas kopieren (direkt nach render())
+  function grab(r, maxW) {
+    const sx = glCanvas.width / L.W;
+    const w = Math.max(1, Math.round(maxW ? Math.min(maxW, r.w * sx) : r.w * sx));
+    const h = Math.max(1, Math.round(w * r.h / r.w));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    c.getContext('2d').drawImage(glCanvas, r.x * sx, r.y * sx, r.w * sx, r.h * sx, 0, 0, w, h);
+    return c;
+  }
+  // Winziges, weiches Vorschaubild: erst auf 32 px verkleinern, dann auf 96 px vergrößern
+  function tiny(r) {
+    const a = grab(r, 32), b = document.createElement('canvas');
+    b.width = 96; b.height = Math.round(96 * a.height / a.width);
+    const x = b.getContext('2d'); x.imageSmoothingQuality = 'high';
+    x.drawImage(a, 0, 0, b.width, b.height);
+    return b;
+  }
+
+  Object.assign(G, { ok: true, objs, resize, render, show, resetLights, screenRect, grab });
+
+  glCanvas.addEventListener('webglcontextlost', e => { e.preventDefault(); enterFallback(); });
+
+  resize();
+
+  // Alle Gruppen einmal kompilieren und im Endzustand rendern:
+  // daraus entstehen die unscharfen Randstücke (96 px breit, groß skaliert).
+  objs.forEach(o => (o.root.visible = true));
+  renderer.compile(scene, camera);
+  objs.forEach((o, i) => {
+    show(i); resetLights(); o.apply(DUR); o.lights(DUR + 1); render();
+    const r = { x: L.ox + 430 * L.u, y: L.oy + 30 * L.u, w: 580 * L.u, h: 478 * L.u };
+    r.x = clamp(r.x, 0, L.W - 1); r.w = Math.min(r.w, L.W - r.x);
+    const url = tiny(r).toDataURL();
+    $$('.blur', slides[i]).forEach(el => (el.style.backgroundImage = `url(${url})`));
+  });
+  objs.forEach(o => o.apply(0));
+  return true;
+}
+
+/* Fallback ohne WebGL: Verlauf mit Spotlight und optional ein Platzhalterbild */
+function enterFallback() {
+  G.ok = false;
+  hero.classList.add('no-gl');
+  slides.forEach((sl, i) => {
+    const obj = $('.obj', sl);
+    obj.replaceChildren();
+    obj.removeAttribute('style');
+    const img = new Image();
+    img.alt = ''; img.decoding = 'async';
+    img.onerror = () => img.remove();
+    img.src = `images/slide-${i + 1}.webp`;
+    obj.append(img);
+  });
+}
+
+/* =====================================================================
+   3. RENDER-SCHLEIFE (nur bei Bedarf)
+   ===================================================================== */
+let dirty = false, rafId = 0, lastT = 0, heroVisible = true;
+const running = () => !document.hidden && heroVisible;
+
+function requestFrame() { if (!rafId && running()) rafId = requestAnimationFrame(frame); }
+function frame(now) {
+  rafId = 0;
+  const dt = lastT ? Math.min((now - lastT) / 1000, .1) : 1 / 60;
+  lastT = now;
+  let keep = false;
+  if (tr) keep = stepTransition(dt) || keep;
+  keep = stepEntrance(dt) || keep;
+  keep = stepParallax() || keep;
+  if (G.ok && dirty) G.render();
+  if (keep) requestFrame(); else lastT = 0;
+}
+
+/* =====================================================================
+   4. ENTRANCE-ANIMATION
+   ===================================================================== */
+const ent = { i: 0, s: DUR };
+function startEntrance(i) {
+  ent.i = i; ent.s = RM ? DUR : 0;
+  if (!G.ok) return;
+  G.show(i);
+  const o = G.objs[i];
+  o.pivot.rotation.set(0, 0, 0); par.x = par.y = 0;
+  G.resetLights(); o.apply(ent.s); o.lights(ent.s);
+  dirty = true; requestFrame();
+}
+function stepEntrance(dt) {
+  if (!G.ok || ent.s >= DUR) return false;
+  ent.s = Math.min(DUR, ent.s + dt);
+  const o = G.objs[ent.i];
+  o.apply(ent.s); o.lights(ent.s);
+  dirty = true;
+  return ent.s < DUR;
+}
+
+/* Parallaxe bei Mausbewegung (max. 4°, weich nachgezogen) */
+const par = { x: 0, y: 0, tx: 0, ty: 0 };
+const MAXR = 4 * Math.PI / 180;
+function stepParallax() {
+  if (!G.ok || !FINE) return false;
+  par.x = lerp(par.x, par.tx, .08); par.y = lerp(par.y, par.ty, .08);
+  const p = G.objs[cur].pivot;
+  p.rotation.set(par.y, par.x, 0);
+  const moving = Math.abs(par.x - par.tx) + Math.abs(par.y - par.ty) > 1e-4;
+  if (moving) dirty = true;
+  return moving;
+}
+if (FINE) {
+  hero.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    par.tx = (e.clientX / L.W * 2 - 1) * MAXR;
+    par.ty = (e.clientY / innerHeight * 2 - 1) * MAXR * .6;
+    requestFrame();
+  });
+  hero.addEventListener('pointerleave', () => { par.tx = par.ty = 0; requestFrame(); });
+}
+
+/* =====================================================================
+   5. SLIDE-WECHSEL (Signatur-Bewegung)
+   ===================================================================== */
+const K = 2302, P = 2.4, OLD_COPY = 1.13, A = 214, T0 = .533, TAU = .197, CAP = 900,
+      IN_ART = .47, F0 = .18, F1 = .82, END = 1.7, V0 = 750, KS = .07;
+let cur = 0, tr = null;
+
+// Navigationsfarben je Slide einmal auslesen (keine Style-Abfrage mitten im Wechsel)
+const slideInk = slides.map(sl => {
+  const cs = getComputedStyle(sl);
+  return { nav: cs.getPropertyValue('--navInk').trim(), focus: cs.getPropertyValue('--focusHero').trim() || 'var(--champagner)' };
+});
+const setNav = i => {
+  const root = document.documentElement.style;
+  root.setProperty('--navInk', slideInk[i].nav);
+  root.setProperty('--focusHero', slideInk[i].focus);
+  dashes.forEach((d, j) => { d.setAttribute('aria-selected', j === i); d.tabIndex = j === i ? 0 : -1; });
+};
+
+// Standbild des alten Objekts: Ausschnitt um den Objekt-Rahmen
+function freeze(i) {
+  const obj = $('.obj', slides[i]);
+  if (!G.ok) return obj;
+  const { W, H, u, ox, oy, small } = L;
+  const x0 = clamp(ox + 330 * u, 0, W), x1 = clamp(ox + 1110 * u, 0, W);
+  const y1 = clamp(oy + (small ? 500 : 545) * u, 1, H);
+  const r = { x: x0, y: 0, w: Math.max(1, x1 - x0), h: y1 };
+  G.render();
+  const c = G.grab(r);
+  obj.replaceChildren(c);
+  Object.assign(obj.style, { left: r.x + 'px', top: '0px', width: r.w + 'px', height: r.h + 'px', display: '' });
+  return obj;
+}
+function cloneObj(obj) {
+  const c = obj.cloneNode(true);
+  c.classList.add('ghost');
+  const src = obj.querySelector('canvas'), dst = c.querySelector('canvas');
+  if (src && dst) dst.getContext('2d').drawImage(src, 0, 0);
+  obj.after(c);
+  return c;
+}
+function cloneCopy(copy, n) {
+  const out = [];
+  for (let k = 0; k < n; k++) {
+    const c = copy.cloneNode(true);
+    c.classList.add('ghost'); c.inert = true; c.setAttribute('aria-hidden', 'true');
+    c.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+    c.style.opacity = .001;
+    copy.after(c); out.push(c);
+  }
+  return out;
+}
+
+function go(n, d, fromUser = true) {
+  n = (n + N) % N;
+  if (n === cur) return;
+  let carry = 0;
+  if (tr) { carry = tr.d * tr.ix; finishTransition(); }
+  const old = cur;
+  cur = n;
+  slides.forEach((s, j) => { if (j !== old && j !== n) s.classList.remove('is-active'); });
+  if (fromUser) $('#live').textContent = `${slides[n].dataset.name}, ${n + 1} von ${N}`;
+
+  if (RM) {   // Reduzierte Bewegung: sofort, ohne Schweif und Überblendung
+    slides[old].classList.remove('is-active');
+    slides[n].classList.add('is-active');
+    setNav(n);
+    startEntrance(n);
+    if (G.ok) G.objs[old].apply(DUR);
+    scheduleAuto();
+    return;
+  }
+
+  const oldObj = freeze(old);
+  const newSlide = slides[n], oldSlide = slides[old];
+  newSlide.classList.add('is-active');
+  newSlide.style.zIndex = 2; oldSlide.style.zIndex = 1;
+  newSlide.style.opacity = .001;
+  hero.classList.add('tr-run');
+
+  tr = {
+    old, nw: n, d, t: 0, carry, ix: CAP, navDone: false, oldDone: false,
+    oldObjL: [oldObj, ...[0, 1, 2].map(() => cloneObj(oldObj))],
+    oldCopyL: [copies[old], ...cloneCopy(copies[old], 9)],
+    newCopyL: [copies[n], ...cloneCopy(copies[n], 9)],
+    newObj: G.ok ? glCanvas : $('.obj', newSlide)
+  };
+  tr.oldObjL.forEach((el, j) => j && (el.style.opacity = .001));
+  if (G.ok) glCanvas.style.opacity = .001;
+  startEntrance(n);
+  stepTransition(0);
+  requestFrame();
+  scheduleAuto();
+}
+
+// Hauptebene + Kopien gleichmäßig über die Schweif-Länge verteilen
+function layers(list, x, v, isObj) {
+  const u = L.u, n = list.length;
+  const len = Math.min(220, Math.max(0, (v - V0) * KS));
+  if (len < 1.5) {
+    list.forEach((el, j) => { el.style.transform = `translate3d(${x * u}px,0,0)`; el.style.opacity = j ? .001 : 1; });
+    return;
+  }
+  const w = 1 - .75 * Math.min(1, len / 20);
+  list.forEach((el, j) => {
+    const off = (j / (n - 1) - .5) * len;
+    el.style.transform = `translate3d(${(x + off) * u}px,0,0)`;
+    el.style.opacity = isObj ? 1 / (j + 1) : w;
+  });
+}
+
+function stepTransition(dt) {
+  tr.t += dt;
+  const t = tr.t, d = tr.d;
+  if (t >= END) { finishTransition(); return false; }
+  const f = smooth((t - F0) / (F1 - F0));
+  slides[tr.nw].style.opacity = Math.max(f, .001);
+  if (f >= .5 && !tr.navDone) { tr.navDone = true; setNav(tr.nw); }
+  if (f >= 1 && !tr.oldDone) { tr.oldDone = true; slides[tr.old].style.visibility = 'hidden'; }
+
+  if (!tr.oldDone) {   // Altes Slide schießt beschleunigt weg
+    const xo = d * (-K * Math.pow(t, P)), v = K * P * Math.pow(t, P - 1);
+    layers(tr.oldObjL, xo + tr.carry * IN_ART, v, true);
+    layers(tr.oldCopyL, xo * OLD_COPY + tr.carry, v * OLD_COPY, false);
+  }
+  // Neues Slide kommt exponentiell zur Ruhe
+  let ix = A * Math.exp(-(t - T0) / TAU), vn = ix / TAU;
+  if (ix > CAP) { ix = CAP; vn = 0; }
+  tr.ix = ix;
+  layers(tr.newCopyL, d * ix, vn, false);
+  tr.newObj.style.transform = `translate3d(${d * ix * IN_ART * L.u}px,0,0)`;
+  if (G.ok) glCanvas.style.opacity = Math.max(f, .001);
+  return true;
+}
+
+function finishTransition() {
+  if (!tr) return;
+  const { old, nw } = tr;
+  [...tr.oldObjL, ...tr.oldCopyL, ...tr.newCopyL].forEach(el => {
+    if (el.classList.contains('ghost')) el.remove();
+    else { el.style.transform = ''; el.style.opacity = ''; }
+  });
+  tr.newObj.style.transform = '';
+  glCanvas.style.opacity = '';
+  const oldSlide = slides[old], newSlide = slides[nw];
+  oldSlide.classList.remove('is-active');
+  ['z-index', 'opacity', 'visibility'].forEach(p => oldSlide.style.removeProperty(p));
+  newSlide.style.zIndex = ''; newSlide.style.opacity = '';
+  if (G.ok) { const ob = $('.obj', oldSlide); ob.replaceChildren(); ob.style.display = 'none'; G.objs[old].apply(0); }
+  if (!tr.navDone) setNav(nw);
+  hero.classList.remove('tr-run');
+  tr = null;
+}
+
+/* =====================================================================
+   6. BEDIENUNG: Autoplay, Pfeile, Dashes, Gesten, Tastatur
+   ===================================================================== */
+let autoTimer = 0, userPaused = false, focusPaused = false;
+const pauseBtn = $('#pause');
+function scheduleAuto() {
+  clearTimeout(autoTimer);
+  if (RM || userPaused || focusPaused || trapEl || !running()) return;
+  autoTimer = setTimeout(() => go(cur + 1, 1, false), 4500);
+}
+if (RM) pauseBtn.hidden = true;
+pauseBtn.addEventListener('click', () => {
+  userPaused = !userPaused;
+  pauseBtn.setAttribute('aria-pressed', userPaused);
+  pauseBtn.setAttribute('aria-label', userPaused ? 'Automatischen Wechsel fortsetzen' : 'Automatischen Wechsel anhalten');
+  scheduleAuto();
+});
+hero.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { focusPaused = true; scheduleAuto(); } });
+hero.addEventListener('focusout', e => { if (!hero.contains(e.relatedTarget)) { focusPaused = false; scheduleAuto(); } });
+
+$('#prev').addEventListener('click', () => go(cur - 1, -1));
+$('#next').addEventListener('click', () => go(cur + 1, 1));
+dashes.forEach((b, i) => {
+  b.addEventListener('click', () => go(i, i < cur ? -1 : 1));
+  b.addEventListener('keydown', e => {   // Pfeiltasten im Tablist
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault(); e.stopPropagation();
+    const d = e.key === 'ArrowRight' ? 1 : -1;
+    go(cur + d, d); dashes[cur].focus();
+  });
+});
+
+/* Trackpad horizontal: nur deltaX, ein Schritt pro 1100 ms, Warteschlange für einen Schritt */
+const wh = { buf: [], last: 0, dir: 0, sum: 0, fired: false, firedAt: 0, lastStep: -1e9, queue: null, qt: 0 };
+hero.addEventListener('wheel', e => {
+  let dx = e.deltaX, dy = e.deltaY;
+  if (e.deltaMode === 1) { dx *= 16; dy *= 16; } else if (e.deltaMode === 2) { dx *= L.W; dy *= L.H; }
+  if (Math.abs(dx) <= Math.abs(dy)) return;          // vertikal: Seite scrollt normal
+  e.preventDefault(); e.stopPropagation();
+  const now = performance.now(), dir = Math.sign(dx), ad = Math.abs(dx);
+  if (now - wh.last > 180 || dir !== wh.dir) { wh.buf = []; wh.sum = 0; wh.fired = false; wh.dir = dir; }
+  wh.last = now; wh.sum += ad;
+  wh.buf.push(ad); if (wh.buf.length > 8) wh.buf.shift();
+  const b = wh.buf;
+  let impulse = false, sustained = false;
+  if (b.length === 8) {
+    const a1 = (b[0] + b[1] + b[2] + b[3]) / 4, a2 = (b[4] + b[5] + b[6] + b[7]) / 4;
+    impulse = a2 > a1 * 1.6 && a2 > 12;                          // neuer Stoß in der Momentum-Kette
+    sustained = now - wh.firedAt > 1100 && b[7] >= b[0] * .9 && b[7] > 8; // anhaltendes Wischen
+  }
+  if ((!wh.fired && wh.sum > 24) || (wh.fired && (impulse || sustained))) {
+    wh.fired = true; wh.firedAt = now;
+    if (impulse) wh.buf = [];
+    wheelStep(dir);
+  }
+}, { passive: false });
+function wheelStep(d) {
+  const now = performance.now(), wait = 1100 - (now - wh.lastStep);
+  if (wait <= 0) return doWheel(d);
+  wh.queue = { d, t: now };
+  clearTimeout(wh.qt);
+  wh.qt = setTimeout(() => { const q = wh.queue; wh.queue = null; if (q && performance.now() - q.t < 1600) doWheel(q.d); }, wait);
+}
+function doWheel(d) {
+  const n = cur + d;
+  if (n < 0 || n >= N) return;                       // kein Umlauf
+  wh.lastStep = performance.now();
+  go(n, d);
+}
+
+/* Touch: horizontaler Wisch über 40 px */
+let tStart = null;
+hero.addEventListener('touchstart', e => { const t = e.touches[0]; tStart = { x: t.clientX, y: t.clientY }; }, { passive: true });
+hero.addEventListener('touchend', e => {
+  if (!tStart) return;
+  const t = e.changedTouches[0], dx = t.clientX - tStart.x, dy = t.clientY - tStart.y;
+  tStart = null;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) dx < 0 ? go(cur + 1, 1) : go(cur - 1, -1);
+}, { passive: true });
+
+/* Tastatur: Pfeil links/rechts, nur wenn der Hero sichtbar ist */
+document.addEventListener('keydown', e => {
+  if (!heroVisible || trapEl || e.altKey || e.metaKey || e.ctrlKey) return;
+  if (e.target.closest('input, textarea, select, [contenteditable], .dd')) return;
+  if (e.key === 'ArrowRight') go(cur + 1, 1);
+  else if (e.key === 'ArrowLeft') go(cur - 1, -1);
+});
+
+/* Sichtbarkeit: Tab versteckt oder Hero aus dem Bild */
+function onRunChange() { if (running()) { lastT = 0; requestFrame(); } scheduleAuto(); }
+document.addEventListener('visibilitychange', onRunChange);
+new IntersectionObserver(([en]) => { heroVisible = en.isIntersecting; onRunChange(); }).observe(hero);
+
+/* =====================================================================
+   7. MERKLISTE: Flug, Badge, Panel
+   ===================================================================== */
+const wishBtn = $('#wishBtn'), panelWrap = $('#wishPanel'), toastEl = $('#toast');
+const KEY = 'sj-merkliste';
+let wish = [];
+try { wish = JSON.parse(localStorage.getItem(KEY) || '[]').filter(k => slides.some(s => s.dataset.key === k)); } catch { wish = []; }
+const saveWish = () => { try { localStorage.setItem(KEY, JSON.stringify(wish)); } catch { /* privat: ohne Speicher */ } };
+const nameOf = k => slides.find(s => s.dataset.key === k)?.dataset.name || k;
+
+function badge(pop) {
+  let b = $('.badge', wishBtn);
+  const n = wish.length;
+  wishBtn.setAttribute('aria-label', `Merkliste, ${n} Stück`);
+  if (!n) { b?.remove(); return; }
+  const first = !b;
+  if (!b) { b = document.createElement('span'); b.className = 'badge'; b.setAttribute('aria-hidden', 'true'); wishBtn.append(b); }
+  b.textContent = n;
+  if (pop && !RM) b.animate([{ transform: `scale(${first ? 0 : 1})` }, { transform: 'scale(1.35)', offset: .45 }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.3,1)' });
+}
+function toast(msg) {
+  toastEl.textContent = msg; toastEl.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => toastEl.classList.remove('show'), 1800);
+}
+function land() {
+  if (!RM) wishBtn.animate([
+    { transform: 'scale(1,1)' }, { transform: 'scale(1.14,.84)', offset: .28 },
+    { transform: 'scale(.95,1.08)', offset: .58 }, { transform: 'scale(1.02,.98)', offset: .8 }, { transform: 'scale(1,1)' }
+  ], { duration: 560, easing: 'ease-out' });
+  badge(true);
+}
+
+function merken(i) {
+  scheduleAuto();
+  const key = slides[i].dataset.key;
+  if (wish.includes(key)) {
+    if (!RM) wishBtn.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-5deg)' }, { transform: 'rotate(4deg)' }, { transform: 'rotate(-2deg)' }, { transform: 'rotate(0)' }], { duration: 420, easing: 'ease-out' });
+    toast('Bereits gemerkt');
+    return;
+  }
+  wish.push(key); saveWish(); renderPanel();
+  if (RM) return badge(false);
+  nav.classList.remove('is-hidden');
+  fly(i);
+}
+
+function fly(i) {
+  const hr = hero.getBoundingClientRect(), pr = wishBtn.getBoundingClientRect();
+  const el = document.createElement('div');
+  el.className = 'fly';
+  let r;
+  if (G.ok && i === cur && !tr) {
+    G.render();
+    r = G.screenRect(i);
+    el.append(G.grab(r));
+  } else {
+    const img = $('.obj img', slides[i]);
+    r = { x: L.ox + 620 * L.u, y: L.oy + 215 * L.u, w: 200 * L.u, h: 200 * L.u };
+    if (img) { r = { x: L.ox + 470 * L.u, y: L.oy + 60 * L.u, w: 500 * L.u, h: 410 * L.u }; el.append(img.cloneNode()); }
+    else el.classList.add('fly-dot');
+  }
+  Object.assign(el.style, { width: r.w + 'px', height: r.h + 'px' });
+  document.body.append(el);
+  const sx = hr.left + r.x + r.w / 2, sy = hr.top + r.y + r.h / 2;
+  const ex = pr.left + pr.width / 2, ey = pr.top + .55 * pr.height;
+  const cx = sx + .8 * (ex - sx), cy = Math.max(6, ey - 80);
+  const end = .95 * pr.height / r.h, lift = 1.06, side = Math.sign(ex - sx) || 1;
+  const t0 = performance.now(), D = 1050, tLift = easeInOut(.14);
+  const step = now => {
+    const p = clamp((now - t0) / D), t = easeInOut(p), it = 1 - t;
+    const x = it * it * sx + 2 * it * t * cx + t * t * ex;
+    const y = it * it * sy + 2 * it * t * cy + t * t * ey;
+    const sc = p < .14 ? 1 + .06 * Math.sin(p / .14 * Math.PI / 2)
+                       : lift * (1 + (end - 1) * Math.pow(clamp((t - tLift) / (1 - tLift)), .6));
+    const rot = 14 * Math.sin(Math.PI * t) * side;
+    el.style.transform = `translate3d(${x - r.w / 2}px,${y - r.h / 2}px,0) rotate(${rot}deg) scale(${sc})`;
+    el.style.opacity = p > .9 ? 1 - (p - .9) / .1 : 1;
+    if (p < 1) requestAnimationFrame(step); else { el.remove(); land(); }
+  };
+  requestAnimationFrame(step);
+}
+hero.addEventListener('click', e => {
+  const b = e.target.closest('[data-merken]');
+  if (b) merken(+b.dataset.merken);
+});
+
+/* Panel */
+const list = $('.panel-list', panelWrap), empty = $('.panel-empty', panelWrap), ask = $('#askBtn');
+function renderPanel() {
+  list.replaceChildren(...wish.map(k => {
+    const li = document.createElement('li');
+    li.innerHTML = `<div><span class="n"></span><span class="k">Gemerkt aus der Kollektion</span></div><button class="rm" type="button">Entfernen</button>`;
+    $('.n', li).textContent = nameOf(k);
+    const rm = $('.rm', li);
+    rm.setAttribute('aria-label', `${nameOf(k)} entfernen`);
+    rm.addEventListener('click', () => {
+      wish = wish.filter(x => x !== k); saveWish(); renderPanel(); badge(false);
+      (list.querySelector('.rm') || $('[data-close].icon-btn', panelWrap)).focus();
+    });
+    return li;
+  }));
+  empty.hidden = wish.length > 0;
+  const body = `Guten Tag,\n\nich interessiere mich für folgende Stücke:\n${wish.map(k => '– ' + nameOf(k)).join('\n')}\n\nBitte melden Sie sich bei mir für eine Beratung.\n\nViele Grüße`;
+  ask.href = wish.length ? `mailto:${MAIL}?subject=${encodeURIComponent('Beratung · Merkliste')}&body=${encodeURIComponent(body)}` : '#kontakt';
+}
+
+/* Fokus innerhalb eines Dialogs halten */
+let trapEl = null, trapReturn = null;
+const focusables = el => $$('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])', el).filter(x => x.offsetParent !== null || x === document.activeElement);
+document.addEventListener('keydown', e => {
+  if (!trapEl) return;
+  if (e.key === 'Escape') { e.preventDefault(); closeOverlay(); return; }
+  if (e.key !== 'Tab') return;
+  const f = focusables(trapEl); if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+function openOverlay(el, opener) {
+  closeOverlay(false);
+  trapEl = el; trapReturn = opener;
+  opener?.setAttribute('aria-expanded', 'true');
+  el.classList.add('open');
+  document.documentElement.classList.add('is-locked');
+  lenis?.stop();
+  scheduleAuto();
+  setTimeout(() => focusables(el)[0]?.focus(), 60);
+}
+function closeOverlay(restore = true) {
+  if (!trapEl) return;
+  trapEl.classList.remove('open');
+  document.documentElement.classList.remove('is-locked');
+  lenis?.start();
+  const back = trapReturn;
+  back?.setAttribute('aria-expanded', 'false');
+  trapEl = trapReturn = null;
+  if (restore) back?.focus({ preventScroll: true });
+  scheduleAuto();
+}
+wishBtn.addEventListener('click', () => { renderPanel(); openOverlay(panelWrap, wishBtn); });
+// Ankerlinks im Panel (#kontakt) übernimmt der globale Anker-Handler
+panelWrap.addEventListener('click', e => {
+  if (e.target.closest('[data-close]:not(a)')) closeOverlay();
+});
+
+/* =====================================================================
+   8. SEITEN-INTERAKTIONEN
+   ===================================================================== */
+
+/* 8.1 Smooth Scrolling (Lenis) und Ankerlinks */
+let lenis = null;
+const navOffset = () => nav.offsetHeight;
+// Weich scrollen (el = 0 bedeutet Seitenanfang) und danach den Fokus setzen
+function scrollToEl(el) {
+  const top = el === 0;
+  const y = top ? 0 : el.getBoundingClientRect().top + scrollY - navOffset() + 1;
+  if (lenis) lenis.scrollTo(y); else scrollTo({ top: y, behavior: RM ? 'auto' : 'smooth' });
+  const target = top ? $('.logo') : el.matches('section, article') ? (el.querySelector('h2, h3') || el) : el;
+  setTimeout(() => {
+    if (!target.matches('a, button') && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
+  }, RM ? 0 : 900);
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || e.defaultPrevented) return;
+  const id = a.getAttribute('href');
+  if (id === '#main') return;   // Skip-Link: normaler Sprung
+  const el = id === '#top' ? 0 : $(id);
+  if (el === null) return;
+  e.preventDefault();
+  if (trapEl) closeOverlay(false);
+  closeDropdown();
+  scrollToEl(el);
+});
+
+/* 8.2 Sticky Nav: Hintergrund nach 80 px, beim Runterscrollen ausblenden */
+const totop = $('#totop'), ringFg = $('.ring-fg', totop), RING = 150.8;
+let lastY = scrollY, maxScroll = 1;
+const measure = () => { maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight); };
+new ResizeObserver(measure).observe(document.body);
+function onScroll() {
+  const y = scrollY;
+  nav.classList.toggle('solid', y > 80);
+  if (!trapEl && !ddOpen) {
+    if (y > lastY + 4 && y > 240) nav.classList.add('is-hidden');
+    else if (y < lastY - 4 || y < 240) nav.classList.remove('is-hidden');
+  }
+  lastY = y;
+  totop.classList.toggle('show', y > innerHeight);
+  ringFg.style.strokeDashoffset = RING * (1 - clamp(y / maxScroll));
+}
+addEventListener('scroll', onScroll, { passive: true });
+nav.addEventListener('focusin', () => nav.classList.remove('is-hidden'));
+totop.addEventListener('click', () => scrollToEl(0));
+
+/* Aktiver Abschnitt in der Navigation */
+const navLinks = $$('[data-nav]', nav);
+const secObs = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    navLinks.forEach(l => l.dataset.nav === en.target.id ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current'));
+  });
+}, { rootMargin: '-45% 0px -50% 0px' });
+['kollektion', 'service', 'ueber-uns', 'filialen', 'kontakt'].forEach(id => secObs.observe($('#' + id)));
+new IntersectionObserver(([en]) => { if (en.isIntersecting) navLinks.forEach(l => l.removeAttribute('aria-current')); }, { rootMargin: '-45% 0px -50% 0px' }).observe(hero);
+
+/* 8.3 Dropdown „Filialen“ (Hover mit Schließ-Verzögerung, Klick, Tastatur) */
+const dd = $('.dd'), ddBtn = $('.dd-toggle'), ddMenu = $('#dd-filialen'), ddItems = $$('a', ddMenu);
+let ddOpen = false, ddTimer = 0;
+function openDropdown(focusFirst) {
+  clearTimeout(ddTimer); ddOpen = true;
+  ddMenu.classList.add('open'); ddBtn.setAttribute('aria-expanded', 'true');
+  if (focusFirst) ddItems[0].focus();
+}
+function closeDropdown(refocus) {
+  clearTimeout(ddTimer); if (!ddOpen) return;
+  ddOpen = false; ddMenu.classList.remove('open'); ddBtn.setAttribute('aria-expanded', 'false');
+  if (refocus) ddBtn.focus();
+}
+if (FINE) {
+  dd.addEventListener('mouseenter', () => openDropdown(false));
+  dd.addEventListener('mouseleave', () => { ddTimer = setTimeout(() => closeDropdown(), 220); });
+}
+// Klick mit der Maus öffnet (Hover hat ggf. schon geöffnet), auf Touch schaltet er um
+ddBtn.addEventListener('click', () => (ddOpen && !FINE ? closeDropdown() : openDropdown(false)));
+ddBtn.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'Enter') { e.preventDefault(); ddOpen && e.key === 'Enter' ? closeDropdown() : openDropdown(true); }
+  if (e.key === 'Escape') closeDropdown(true);
+});
+ddMenu.addEventListener('keydown', e => {
+  const i = ddItems.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') { e.preventDefault(); ddItems[(i + 1) % ddItems.length].focus(); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); i <= 0 ? ddBtn.focus() : ddItems[i - 1].focus(); }
+  if (e.key === 'Escape') { e.preventDefault(); closeDropdown(true); }
+  if (e.key === 'Home') { e.preventDefault(); ddItems[0].focus(); }
+  if (e.key === 'End') { e.preventDefault(); ddItems[ddItems.length - 1].focus(); }
+});
+dd.addEventListener('focusout', e => { if (!dd.contains(e.relatedTarget)) closeDropdown(); });
+document.addEventListener('click', e => { if (ddOpen && !dd.contains(e.target)) closeDropdown(); });
+
+/* 8.4 Handy-Menü mit Akkordeon */
+const mmenu = $('#mmenu'), menuBtn = $('#menuBtn'), acc = $('.mmenu-acc'), accPanel = $('#macc');
+menuBtn.addEventListener('click', () => openOverlay(mmenu, menuBtn));
+$('[data-mclose]').addEventListener('click', () => closeOverlay());
+acc.addEventListener('click', () => {
+  const open = acc.getAttribute('aria-expanded') !== 'true';
+  acc.setAttribute('aria-expanded', open); accPanel.classList.toggle('open', open);
+  $$('a', accPanel).forEach(a => (a.tabIndex = open ? 0 : -1));
+});
+$$('a', accPanel).forEach(a => (a.tabIndex = -1));
+addEventListener('resize', () => { if (trapEl === mmenu && innerWidth > 1024) closeOverlay(false); });
+
+/* 8.5 Magnetic Buttons (nur Maus) */
+if (FINE) {
+  const mags = $$('.magnetic').map(el => ({ el, inner: el.firstElementChild, x: 0, y: 0, tx: 0, ty: 0 }));
+  const kick = follow(() => {
+    let busy = false;
+    for (const m of mags) {
+      m.x = lerp(m.x, m.tx, .18); m.y = lerp(m.y, m.ty, .18);
+      if (Math.abs(m.x - m.tx) + Math.abs(m.y - m.ty) > .05) busy = true; else { m.x = m.tx; m.y = m.ty; }
+      m.el.style.setProperty('--mx', m.x.toFixed(2) + 'px'); m.el.style.setProperty('--my', m.y.toFixed(2) + 'px');
+      m.inner?.style.setProperty('--mx', (-m.x * .35).toFixed(2) + 'px'); m.inner?.style.setProperty('--my', (-m.y * .35).toFixed(2) + 'px');
+    }
+    return busy;
+  });
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    for (const m of mags) {
+      const r = m.el.getBoundingClientRect();
+      if (!r.width) continue;
+      const cx = r.left + r.width / 2 - m.x, cy = r.top + r.height / 2 - m.y;
+      const dx = e.clientX - cx, dy = e.clientY - cy;
+      const near = Math.abs(dx) < r.width / 2 + 80 && Math.abs(dy) < r.height / 2 + 80;
+      m.tx = near ? clamp(dx * .22, -12, 12) : 0;
+      m.ty = near ? clamp(dy * .3, -10, 10) : 0;
+    }
+    kick();
+  }, { passive: true });
+}
+
+/* 8.6 Cursor Spotlight (nur auf dunklen Flächen) */
+if (FINE) {
+  const light = $('.cursor-light');
+  const s = { x: -999, y: -999, tx: -999, ty: -999, o: 0, to: 0 };
+  const kick = follow(() => {
+    s.x = lerp(s.x, s.tx, .14); s.y = lerp(s.y, s.ty, .14); s.o = lerp(s.o, s.to, .08);
+    light.style.transform = `translate3d(${s.x - 250}px,${s.y - 250}px,0)`;
+    light.style.opacity = s.o.toFixed(3);
+    return Math.abs(s.x - s.tx) + Math.abs(s.y - s.ty) > .3 || Math.abs(s.o - s.to) > .005;
+  });
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    if (s.x < -900) { s.x = e.clientX; s.y = e.clientY; }
+    s.tx = e.clientX; s.ty = e.clientY;
+    const t = e.target;
+    const onLight = t.closest?.('[data-light]') || (slides[cur].dataset.light === '1' && hero.contains(t)) || t.closest?.('.mmenu, .panel-wrap.open');
+    s.to = onLight ? 0 : 1;
+    kick();
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { s.to = 0; kick(); });
+}
+
+/* 8.7 Tilt Cards mit wanderndem Goldglanz */
+if (FINE) {
+  $$('.card').forEach(card => {
+    const st = { rx: 0, ry: 0, trx: 0, try_: 0, g: 0, tg: 0 };
+    let rect = null;
+    const kick = follow(() => {
+      st.rx = lerp(st.rx, st.trx, .12); st.ry = lerp(st.ry, st.try_, .12); st.g = lerp(st.g, st.tg, .12);
+      card.style.setProperty('--rx', st.rx.toFixed(2) + 'deg');
+      card.style.setProperty('--ry', st.ry.toFixed(2) + 'deg');
+      card.style.setProperty('--glare', st.g.toFixed(3));
+      return Math.abs(st.rx - st.trx) + Math.abs(st.ry - st.try_) + Math.abs(st.g - st.tg) > .01;
+    });
+    card.addEventListener('pointerenter', () => { rect = null; });
+    card.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      const r = rect ||= card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      st.try_ = (px - .5) * 16; st.trx = (.5 - py) * 16; st.tg = 1;
+      card.style.setProperty('--gx', (px * 100).toFixed(1) + '%'); card.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
+      kick();
+    });
+    card.addEventListener('pointerleave', () => { st.trx = st.try_ = st.tg = 0; kick(); });
+  });
+}
+
+/* 8.8 Scroll Reveals (einmalig) */
+if (!RM) {
+  const ro = new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) { en.target.classList.add('in'); ro.unobserve(en.target); }
+  }), { rootMargin: '0px 0px -12% 0px' });
+  $$('.reveal, .reveal-clip').forEach(el => ro.observe(el));
+}
+
+/* =====================================================================
+   9. START
+   ===================================================================== */
+drawShadows();
+badge(false);
+renderPanel();
+setNav(0);
+fit();
+onScroll();
+
+(async () => {
+  // Bibliotheken sofort parallel laden, während die Schriften noch kommen
+  const libs = Promise.all([import('three'), import('three/addons/environments/RoomEnvironment.js')]).catch(() => null);
+  if (!RM) import('lenis').then(m => { lenis = new m.default({ autoRaf: true, lerp: .1 }); }).catch(() => { lenis = null; });
+  await document.fonts.ready.catch(() => {});
+  fit();
+  const ok = await initGL(libs);
+  if (!ok) enterFallback();
+  fit();
+  startEntrance(cur);
+  scheduleAuto();
+})();
+</script>
+</body>
+</html>
