@@ -1,0 +1,51 @@
+/* Gemeinsame Gestaltung für Impressum und Datenschutz */
+@font-face { font-family: "Bodoni Moda"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("fonts/bodoni-moda.woff2") format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/hanken-grotesk.woff2") format("woff2"); }
+
+:root {
+  --nacht: #1A1622; --bordeaux: #4A2A2C; --champagner: #C9A96E; --elfenbein: #EFE8DC;
+  --leise: #C9C2D3; --linie: rgba(201, 169, 110, .22);
+  --serif: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
+  --sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--nacht); color: var(--elfenbein); font: 400 1.0625rem / 1.7 var(--sans); }
+a { color: var(--champagner); text-underline-offset: .2em; }
+a:hover { color: #D8BC86; }
+:focus-visible { outline: 2px solid var(--champagner); outline-offset: 3px; border-radius: 4px; }
+
+.skip { position: absolute; left: 16px; top: -60px; padding: 10px 16px; background: var(--champagner); color: var(--nacht); border-radius: 999px; z-index: 10; }
+.skip:focus { top: 16px; }
+
+.top {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 16px clamp(16px, 4vw, 40px); background: rgba(26, 22, 34, .92);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--linie);
+}
+.logo { display: inline-flex; align-items: center; gap: 12px; color: var(--elfenbein); text-decoration: none; }
+.logo .mono { font-family: var(--serif); font-size: 1.6rem; letter-spacing: -.04em; }
+.logo .name { padding-left: 12px; border-left: 1px solid rgba(239, 232, 220, .4); font-size: .95rem; }
+.back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid var(--linie); border-radius: 999px; color: var(--elfenbein); text-decoration: none; font-size: .92rem; }
+.back:hover { border-color: var(--champagner); color: var(--elfenbein); }
+
+main { max-width: 780px; margin: 0 auto; padding: clamp(40px, 7vw, 88px) clamp(16px, 4vw, 24px) 72px; }
+.eyebrow { color: var(--champagner); letter-spacing: .28em; text-transform: uppercase; font-size: .8rem; }
+h1 { margin: 10px 0 8px; font-family: var(--serif); font-variation-settings: "opsz" 96; font-weight: 500; font-size: clamp(2.4rem, 6vw, 3.6rem); line-height: 1.05; }
+.stand { color: var(--leise); font-size: .95rem; }
+h2 { margin: 56px 0 12px; padding-top: 24px; border-top: 1px solid var(--linie); font-family: var(--serif); font-variation-settings: "opsz" 48; font-weight: 500; font-size: 1.6rem; line-height: 1.2; }
+h3 { margin: 28px 0 6px; font-size: 1.08rem; font-weight: 600; }
+p, ul, address { margin: 0 0 14px; }
+address { font-style: normal; }
+ul { padding-left: 1.2em; }
+li { margin-bottom: 6px; }
+.muted { color: var(--leise); }
+.card { margin-top: 18px; padding: 20px 22px; border: 1px solid var(--linie); border-radius: 14px; background: rgba(239, 232, 220, .03); }
+.toc { margin-top: 28px; padding: 18px 22px; border: 1px solid var(--linie); border-radius: 14px; }
+.toc ol { margin: 0; padding-left: 1.3em; columns: 2 260px; }
+.toc li { margin-bottom: 4px; }
+.hint { padding: 14px 18px; border-left: 3px solid var(--champagner); background: rgba(201, 169, 110, .08); border-radius: 0 10px 10px 0; }
+
+.foot { border-top: 1px solid var(--linie); padding: 28px clamp(16px, 4vw, 40px); color: var(--leise); font-size: .9rem; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+.foot nav { display: flex; gap: 20px; flex-wrap: wrap; }

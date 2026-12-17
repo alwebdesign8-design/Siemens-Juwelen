@@ -8,24 +8,25 @@
 <meta name="theme-color" content="#1A1622">
 <script>document.documentElement.classList.add('js')</script>
 
-<!-- Für die Live-Version Schriften lokal einbinden (DSGVO). -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&family=Hanken+Grotesk:wght@300..700&display=swap">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<!-- Schriften und Bibliotheken liegen auf dem eigenen Server: keine Anfragen an Dritte (DSGVO). -->
+<link rel="preload" as="font" type="font/woff2" href="fonts/bodoni-moda.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/hanken-grotesk.woff2" crossorigin>
 <link rel="preload" as="image" href="images/fassade.jpg">
 
 <script type="importmap">
 {
   "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
-    "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.mjs"
+    "three": "./vendor/three/three.module.min.js",
+    "three/addons/": "./vendor/three/addons/",
+    "lenis": "./vendor/lenis/lenis.min.mjs"
   }
 }
 </script>
 
 <style>
+/* Schriften (SIL Open Font License, lokal) */
+@font-face { font-family: "Bodoni Moda"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("fonts/bodoni-moda.woff2") format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/hanken-grotesk.woff2") format("woff2"); }
 /* =====================================================================
    1. DESIGN-TOKENS
    Alle Farben, Schriften, Größen, Abstände, Radien und Zeiten an einer Stelle.
@@ -663,6 +664,24 @@ html:not(.js) .hero .slide.is-active .obj {
   animation: objIn 1.5s var(--ease) both, objFloat 6s ease-in-out 1.5s infinite;
 }
 
+/* Cookie-Hinweis: beide Entscheidungen gleich gewichtet */
+.consent {
+  position: fixed; left: 16px; bottom: 16px; z-index: 90; width: min(520px, calc(100vw - 32px));
+  padding: var(--s-5); border-radius: 18px; border: 1px solid rgba(201, 169, 110, .3);
+  background: rgba(26, 22, 34, .96); color: var(--elfenbein); box-shadow: 0 20px 60px rgba(0, 0, 0, .45);
+  opacity: 0; transform: translate3d(0, 16px, 0); transition: opacity var(--dur-3) var(--ease), transform var(--dur-3) var(--ease);
+}
+.consent.show { opacity: 1; transform: none; }
+.consent h2 { font-family: var(--serif); font-variation-settings: "opsz" 40; font-weight: 500; font-size: var(--fs-1); }
+.consent p { margin-top: var(--s-3); font-size: .92rem; line-height: 1.55; color: var(--text-leise); }
+.consent .consent-links { font-size: .92rem; color: var(--elfenbein); }
+.consent-links a { color: var(--champagner); }
+.consent-btns { margin-top: var(--s-4); display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+.consent-btn { --b-ink: var(--nacht); --b-bg: var(--champagner); --b-line: var(--champagner); width: 100%; justify-content: center; }
+.consent-btn:hover, .consent-btn:focus-visible { --b-bg: #D8BC86; --b-line: #D8BC86; }
+@media (max-width: 420px) { .consent-btns { grid-template-columns: 1fr; } }
+.linkbtn { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+
 /* Merkliste-Panel */
 .panel-wrap { position: fixed; inset: 0; z-index: 80; visibility: hidden; transition: visibility 0s linear var(--dur-3); }
 .panel-wrap.open { visibility: visible; transition-delay: 0s; }
@@ -741,6 +760,16 @@ html:not(.js) .hero .slide.is-active .obj {
 
 <body>
 <a class="skip" href="#main">Zum Inhalt</a>
+
+<section class="consent" id="consent" aria-labelledby="consent-title" hidden>
+  <h2 id="consent-title">Ihre Privatsphäre</h2>
+  <p>Wir nutzen keine Werbe- oder Analyse-Cookies und binden keine Dienste Dritter ein. Technisch notwendig speichern wir nur Ihre Auswahl auf diesem Gerät. Wenn Sie zustimmen, merken wir uns außerdem Ihre Merkliste, damit sie beim nächsten Besuch noch da ist.</p>
+  <p class="consent-links"><a class="ulink" href="datenschutz.html">Datenschutzerklärung lesen</a> <span aria-hidden="true">·</span> <a class="ulink" href="impressum.html">Impressum</a></p>
+  <div class="consent-btns">
+    <button class="btn consent-btn" type="button" data-consent="all"><span>Alle akzeptieren</span></button>
+    <button class="btn consent-btn" type="button" data-consent="necessary"><span>Nur notwendige</span></button>
+  </div>
+</section>
 
 <!-- ===================================================================
      NAVIGATION
@@ -1110,9 +1139,9 @@ html:not(.js) .hero .slide.is-active .obj {
         <h2 id="f-info">Informationen</h2>
         <ul>
           <li><a class="ulink" href="#kontakt">Kontakt</a></li>
-          <!-- PLATZHALTER: Impressum und Datenschutz als eigene Seiten anlegen -->
           <li><a class="ulink" href="impressum.html">Impressum</a></li>
           <li><a class="ulink" href="datenschutz.html">Datenschutz</a></li>
+          <li><button class="ulink linkbtn" id="consentOpen" type="button">Cookie-Einstellungen</button></li>
         </ul>
       </nav>
     </div>
@@ -1917,13 +1946,40 @@ document.addEventListener('visibilitychange', onRunChange);
 new IntersectionObserver(([en]) => { heroVisible = en.isIntersecting; onRunChange(); }).observe(hero);
 
 /* =====================================================================
+   6b. COOKIE-HINWEIS (Einwilligung nach § 25 TDDDG)
+   Notwendig: nur die Auswahl selbst. Optional: Merkliste auf dem Gerät speichern.
+   ===================================================================== */
+const CONSENT_KEY = 'sj-einwilligung';
+let consent = null;
+try { consent = JSON.parse(localStorage.getItem(CONSENT_KEY)); } catch { consent = null; }
+const consentEl = $('#consent');
+function showConsent() { consentEl.hidden = false; requestAnimationFrame(() => consentEl.classList.add('show')); }
+function decide(all) {
+  consent = { merkliste: all, datum: new Date().toISOString(), version: 1 };
+  try { localStorage.setItem(CONSENT_KEY, JSON.stringify(consent)); } catch { /* ohne Speicher */ }
+  saveWish();
+  consentEl.classList.remove('show');
+  setTimeout(() => { consentEl.hidden = true; }, RM ? 0 : 400);
+}
+$$('[data-consent]', consentEl).forEach(b => b.addEventListener('click', () => decide(b.dataset.consent === 'all')));
+$('#consentOpen').addEventListener('click', showConsent);
+if (!consent) setTimeout(showConsent, RM ? 0 : 900);
+
+/* =====================================================================
    7. MERKLISTE: Flug, Badge, Panel
    ===================================================================== */
 const wishBtn = $('#wishBtn'), panelWrap = $('#wishPanel'), toastEl = $('#toast');
 const KEY = 'sj-merkliste';
+// Merkliste nur dauerhaft speichern, wenn im Cookie-Hinweis „Alle akzeptieren“ gewählt wurde
+const keepWish = () => consent?.merkliste === true;
 let wish = [];
-try { wish = JSON.parse(localStorage.getItem(KEY) || '[]').filter(k => slides.some(s => s.dataset.key === k)); } catch { wish = []; }
-const saveWish = () => { try { localStorage.setItem(KEY, JSON.stringify(wish)); } catch { /* privat: ohne Speicher */ } };
+if (keepWish()) try { wish = JSON.parse(localStorage.getItem(KEY) || '[]').filter(k => slides.some(s => s.dataset.key === k)); } catch { wish = []; }
+const saveWish = () => {
+  try {
+    if (keepWish()) localStorage.setItem(KEY, JSON.stringify(wish));
+    else localStorage.removeItem(KEY);
+  } catch { /* privat: ohne Speicher */ }
+};
 const nameOf = k => slides.find(s => s.dataset.key === k)?.dataset.name || k;
 // Angaben je Stück für Merkliste und Beratungs-Mail (PLATZHALTER: Beschreibungen vom Inhaber bestätigen)
 const PIECES = {
