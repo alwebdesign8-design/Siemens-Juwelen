@@ -6,6 +6,7 @@
 <title>Siemens Juwelen · Baden-Baden</title>
 <meta name="description" content="Siemens Juwelen in der Lichtentaler Straße 13, Baden-Baden. Trauringe, Brillanten und Schmuck mit persönlicher Beratung.">
 <meta name="theme-color" content="#1A1622">
+<script>document.documentElement.classList.add('js')</script>
 
 <!-- Für die Live-Version Schriften lokal einbinden (DSGVO). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -355,11 +356,17 @@ html.lenis, html.lenis body { height: auto; }
 .hero.sm .blur-r { left: 76vw; top: calc(var(--oy) * 1px + 300px * var(--u)); }
 .obj { position: absolute; left: 0; top: 0; }
 .obj canvas { display: block; width: 100%; height: 100%; }
+/* Ersatzbild ohne WebGL: vorgerenderte 3D-Ansicht, gleicher Bildausschnitt wie das Canvas */
 .obj img {
   position: absolute;
-  left: calc(var(--ox) * 1px + 470px * var(--u)); top: calc(var(--oy) * 1px + 60px * var(--u));
-  width: calc(500px * var(--u)); height: calc(410px * var(--u)); object-fit: contain;
+  left: calc(var(--ox) * 1px + 370px * var(--u)); top: calc(var(--oy) * 1px);
+  width: calc(700px * var(--u)); height: calc(520px * var(--u)); max-width: none; object-fit: contain;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 10%); mask-image: linear-gradient(to bottom, transparent, #000 10%);
+  transform-origin: 50% 55%;
 }
+.slide.is-active .obj img { animation: objIn 1.5s var(--ease) both, objFloat 6s ease-in-out 1.5s infinite; }
+@keyframes objIn { from { opacity: 0; transform: translate3d(0, 46px, 0) scale(.82) rotate(-8deg); filter: blur(6px); } }
+@keyframes objFloat { 0%, 100% { transform: none; } 50% { transform: translate3d(0, -10px, 0) rotate(1.5deg); } }
 /* Kanten-Verläufe */
 .art::after {
   --ex: 0%; --ey: 0%; --eb: 0%;
@@ -443,7 +450,7 @@ html.lenis, html.lenis body { height: auto; }
 #next { right: calc(20px * var(--nu)); }
 .dashbar {
   position: absolute; z-index: 6; left: 50%;
-  top: calc(var(--oy) * 1px + 843px * var(--u));
+  top: calc(var(--oy) * 1px + 864px * var(--u));
   transform: translate(-50%, -50%);
   display: flex; align-items: center;
 }
@@ -592,6 +599,7 @@ html.lenis, html.lenis body { height: auto; }
 .branch dl { margin: var(--s-4) 0 0; display: grid; gap: var(--s-1); }
 .branch dt { font-weight: 600; color: var(--nacht); margin-top: var(--s-3); }
 .branch dd { margin: 0; }
+.branch .note { margin-top: var(--s-1); font-size: var(--fs--1); }
 
 /* Kontakt */
 .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); }
@@ -636,6 +644,24 @@ html.lenis, html.lenis body { height: auto; }
 .totop svg.ring { position: absolute; inset: 0; transform: rotate(-90deg); }
 .totop .ring-bg { stroke: rgba(201, 169, 110, .22); }
 .totop .ring-fg { stroke: var(--champagner); stroke-linecap: round; }
+
+/* Ohne JavaScript (z. B. Dateivorschau): Hero ruhig und mittig, Anker gleiten nativ */
+html:not(.js) { scroll-behavior: smooth; }
+html:not(.js) .hero .copy {
+  left: 50%; top: auto; bottom: 14vh; width: min(801px, 92vw); transform: translateX(-50%);
+}
+html:not(.js) .hero .pill { height: 38px; padding: 0 18px; font-size: 14px; border-width: 1.5px; }
+html:not(.js) .hero .title { font-size: clamp(48px, 9vw, 92px); line-height: .92; margin-top: 14px; }
+html:not(.js) .hero .text { font-size: 16px; line-height: 24px; margin-top: 12px; }
+html:not(.js) .hero .btns { gap: 12px; margin-top: 18px; }
+html:not(.js) .hero .copy .btn { width: auto; height: 46px; padding: 0 24px; font-size: 14.5px; border-width: 1.5px; }
+html:not(.js) .hero .arrow, html:not(.js) .hero .dashbar, html:not(.js) #gl, html:not(.js) .copy .btn.line { display: none; }
+html:not(.js) .totop { opacity: 1; visibility: visible; transform: none; }
+html:not(.js) .hero .slide.is-active .obj {
+  left: 0; width: 100%; top: max(56px, 8vh); height: min(520px, 71vw, calc(86vh - 420px));
+  background: url(images/slide-1.webp) center / contain no-repeat;
+  animation: objIn 1.5s var(--ease) both, objFloat 6s ease-in-out 1.5s infinite;
+}
 
 /* Merkliste-Panel */
 .panel-wrap { position: fixed; inset: 0; z-index: 80; visibility: hidden; transition: visibility 0s linear var(--dur-3); }
@@ -999,13 +1025,17 @@ html.lenis, html.lenis body { height: auto; }
           <dt>So</dt><dd>geschlossen</dd>
         </dl>
       </article>
-      <!-- PLATZHALTER: Adresse, Telefon und Öffnungszeiten Düsseldorf vom Inhaber bestätigen -->
+      <!-- PLATZHALTER: vom Inhaber bestätigen (Angaben aus öffentlichen Verzeichnissen; Öffnungszeiten = Hausöffnungszeiten SEVENS) -->
       <article class="branch" id="filiale-duesseldorf">
         <span class="tag">Filiale</span>
         <h3 class="h3">Düsseldorf</h3>
-        <p>Straße und Hausnummer<br>PLZ Düsseldorf</p>
-        <p>Telefon folgt</p>
-        <dl><dt>Öffnungszeiten</dt><dd>folgen</dd></dl>
+        <p>Königsallee 56<br>40212 Düsseldorf</p>
+        <p class="note">Im SEVENS, Erdgeschoss</p>
+        <p><a class="ulink" href="tel:+492111365105">0211 / 136 51 05</a></p>
+        <dl>
+          <dt>Mo – Sa</dt><dd>10:00 – 20:00 Uhr</dd>
+          <dt>So</dt><dd>geschlossen</dd>
+        </dl>
       </article>
       <!-- PLATZHALTER: Adresse, Telefon und Öffnungszeiten Hildesheim vom Inhaber bestätigen -->
       <article class="branch" id="filiale-hildesheim">
@@ -1112,13 +1142,13 @@ html.lenis, html.lenis body { height: auto; }
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="cursor-light" aria-hidden="true"></div>
-<button class="totop" id="totop" type="button" aria-label="Nach oben">
+<a class="totop" id="totop" href="#top" aria-label="Nach oben">
   <svg class="ring" width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
     <circle class="ring-bg" cx="26" cy="26" r="24" fill="none" stroke-width="1.5"/>
     <circle class="ring-fg" cx="26" cy="26" r="24" fill="none" stroke-width="1.5" stroke-dasharray="150.8" stroke-dashoffset="150.8"/>
   </svg>
   <svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M6 13V1M1 6l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-</button>
+</a>
 
 <script type="module">
 /* =====================================================================
@@ -1571,6 +1601,7 @@ function enterFallback() {
     img.onerror = () => img.remove();
     img.src = `images/slide-${i + 1}.webp`;
     obj.append(img);
+    $$('.blur', sl).forEach(el => (el.style.backgroundImage = `url(images/slide-${i + 1}-blur.webp)`));
   });
 }
 
@@ -2078,7 +2109,6 @@ function onScroll() {
 }
 addEventListener('scroll', onScroll, { passive: true });
 nav.addEventListener('focusin', () => nav.classList.remove('is-hidden'));
-totop.addEventListener('click', () => scrollToEl(0));
 
 /* Aktiver Abschnitt in der Navigation */
 const navLinks = $$('[data-nav]', nav);
