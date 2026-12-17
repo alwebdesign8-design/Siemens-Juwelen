@@ -686,10 +686,6 @@ html:not(.js) .hero .slide.is-active .obj {
 .panel-list .k { display: block; font-size: var(--fs--1); color: var(--text-leise); }
 .rm { min-height: 44px; padding: 0 .8rem; color: var(--text-leise); font-size: .9rem; }
 .rm:hover, .rm:focus-visible { color: var(--champagner); }
-.mail-preview { margin-top: var(--s-5); border: 1px solid rgba(201, 169, 110, .25); border-radius: 12px; }
-.mail-preview summary { cursor: pointer; padding: var(--s-3) var(--s-4); font-size: .95rem; color: var(--champagner); min-height: 44px; display: flex; align-items: center; }
-.mail-note { padding: 0 var(--s-4); font-size: var(--fs--1); color: var(--text-leise); }
-.mail-text { margin: var(--s-3) var(--s-4) var(--s-4); max-height: 38vh; overflow: auto; white-space: pre-wrap; font: 400 .85rem / 1.55 var(--sans); color: var(--elfenbein); }
 .panel-foot { margin-top: auto; padding-top: var(--s-6); display: grid; gap: var(--s-4); justify-items: start; }
 .panel-foot p { font-size: var(--fs--1); color: var(--text-leise); }
 .panel-foot .ulink { font-size: .95rem; }
@@ -1041,12 +1037,12 @@ html:not(.js) .hero .slide.is-active .obj {
           <dt>So</dt><dd>geschlossen</dd>
         </dl>
       </article>
-      <!-- PLATZHALTER: Adresse, Telefon und Öffnungszeiten Hildesheim vom Inhaber bestätigen -->
+      <!-- PLATZHALTER: Öffnungszeiten Hildesheim vom Inhaber bestätigen -->
       <article class="branch" id="filiale-hildesheim">
         <span class="tag">Filiale</span>
         <h3 class="h3">Hildesheim</h3>
-        <p>Straße und Hausnummer<br>PLZ Hildesheim</p>
-        <p>Telefon folgt</p>
+        <p>Waldenburger Str. 3<br>31139 Hildesheim</p>
+        <p><a class="ulink" href="tel:+495121261979">05121 / 26 19 79</a></p>
         <dl><dt>Öffnungszeiten</dt><dd>folgen</dd></dl>
       </article>
     </div>
@@ -1136,11 +1132,6 @@ html:not(.js) .hero .slide.is-active .obj {
     </div>
     <p class="panel-empty">Noch nichts gemerkt. Tippen Sie bei einem Stück auf Merken.</p>
     <ul class="panel-list"></ul>
-    <details class="mail-preview" hidden>
-      <summary>Ihre Nachricht ansehen</summary>
-      <p class="mail-note">So sieht Ihre Anfrage aus. Sie öffnet sich in Ihrem Mailprogramm, dort können Sie alles ergänzen und ändern.</p>
-      <pre class="mail-text"></pre>
-    </details>
     <div class="panel-foot">
       <p>Wir melden uns bei Ihnen und zeigen Ihnen die Stücke gern im Geschäft.</p>
       <a class="btn btn-gold" id="askBtn" href="#kontakt"><span>Beratung anfragen</span></a>
@@ -1181,9 +1172,8 @@ const follow = step => {
   return () => { if (!id) id = requestAnimationFrame(tick); };
 };
 
-const MAIL = 'info@beispiel.de'; // PLATZHALTER: E-Mail-Adresse vom Inhaber bestätigen
-// PLATZHALTER: Anrede mit dem Namen des Inhabers, z. B. „Sehr geehrter Herr …,“ – vom Inhaber bestätigen
-const GREETING = 'Sehr geehrtes Team von Siemens Juwelen,';
+const MAIL = 'es.siemens@gmx.de';
+const GREETING = 'Sehr geehrte Frau Sibilski,';
 
 document.documentElement.classList.toggle('motion', !RM);
 $('#year').textContent = new Date().getFullYear();
@@ -2050,7 +2040,7 @@ hero.addEventListener('click', e => {
 });
 
 /* Panel */
-const list = $('.panel-list', panelWrap), empty = $('.panel-empty', panelWrap), ask = $('#askBtn'), preview = $('.mail-preview', panelWrap);
+const list = $('.panel-list', panelWrap), empty = $('.panel-empty', panelWrap), ask = $('#askBtn');
 function renderPanel() {
   list.replaceChildren(...wish.map(k => {
     const li = document.createElement('li');
@@ -2070,8 +2060,6 @@ function renderPanel() {
   const body = wish.length ? mailText() : '';
   const subject = `Beratungsanfrage zu meiner Merkliste (${wish.map(nameOf).join(', ')})`;
   ask.href = wish.length ? `mailto:${MAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` : '#kontakt';
-  preview.hidden = !wish.length;
-  $('.mail-text', preview).textContent = body;
 }
 
 /* Fokus innerhalb eines Dialogs halten */
