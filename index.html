@@ -686,6 +686,10 @@ html:not(.js) .hero .slide.is-active .obj {
 .panel-list .k { display: block; font-size: var(--fs--1); color: var(--text-leise); }
 .rm { min-height: 44px; padding: 0 .8rem; color: var(--text-leise); font-size: .9rem; }
 .rm:hover, .rm:focus-visible { color: var(--champagner); }
+.mail-preview { margin-top: var(--s-5); border: 1px solid rgba(201, 169, 110, .25); border-radius: 12px; }
+.mail-preview summary { cursor: pointer; padding: var(--s-3) var(--s-4); font-size: .95rem; color: var(--champagner); min-height: 44px; display: flex; align-items: center; }
+.mail-note { padding: 0 var(--s-4); font-size: var(--fs--1); color: var(--text-leise); }
+.mail-text { margin: var(--s-3) var(--s-4) var(--s-4); max-height: 38vh; overflow: auto; white-space: pre-wrap; font: 400 .85rem / 1.55 var(--sans); color: var(--elfenbein); }
 .panel-foot { margin-top: auto; padding-top: var(--s-6); display: grid; gap: var(--s-4); justify-items: start; }
 .panel-foot p { font-size: var(--fs--1); color: var(--text-leise); }
 .panel-foot .ulink { font-size: .95rem; }
@@ -1132,6 +1136,11 @@ html:not(.js) .hero .slide.is-active .obj {
     </div>
     <p class="panel-empty">Noch nichts gemerkt. Tippen Sie bei einem Stück auf Merken.</p>
     <ul class="panel-list"></ul>
+    <details class="mail-preview" hidden>
+      <summary>Ihre Nachricht ansehen</summary>
+      <p class="mail-note">So sieht Ihre Anfrage aus. Sie öffnet sich in Ihrem Mailprogramm, dort können Sie alles ergänzen und ändern.</p>
+      <pre class="mail-text"></pre>
+    </details>
     <div class="panel-foot">
       <p>Wir melden uns bei Ihnen und zeigen Ihnen die Stücke gern im Geschäft.</p>
       <a class="btn btn-gold" id="askBtn" href="#kontakt"><span>Beratung anfragen</span></a>
@@ -1173,6 +1182,8 @@ const follow = step => {
 };
 
 const MAIL = 'info@beispiel.de'; // PLATZHALTER: E-Mail-Adresse vom Inhaber bestätigen
+// PLATZHALTER: Anrede mit dem Namen des Inhabers, z. B. „Sehr geehrter Herr …,“ – vom Inhaber bestätigen
+const GREETING = 'Sehr geehrtes Team von Siemens Juwelen,';
 
 document.documentElement.classList.toggle('motion', !RM);
 $('#year').textContent = new Date().getFullYear();
@@ -1924,6 +1935,43 @@ let wish = [];
 try { wish = JSON.parse(localStorage.getItem(KEY) || '[]').filter(k => slides.some(s => s.dataset.key === k)); } catch { wish = []; }
 const saveWish = () => { try { localStorage.setItem(KEY, JSON.stringify(wish)); } catch { /* privat: ohne Speicher */ } };
 const nameOf = k => slides.find(s => s.dataset.key === k)?.dataset.name || k;
+// Angaben je Stück für Merkliste und Beratungs-Mail (PLATZHALTER: Beschreibungen vom Inhaber bestätigen)
+const PIECES = {
+  trauringe: { motiv: '„Für immer“', kurz: 'Trauringe aus Gelbgold',
+    text: 'Zwei ineinanderliegende Trauringe aus Gelbgold, auch in Weißgold oder Platin',
+    frage: 'Material, Ringbreite, Oberfläche und eine persönliche Gravur' },
+  brillanten: { motiv: '„Reines Licht“', kurz: 'Solitärring mit Brillant',
+    text: 'Solitärring mit einem Brillanten in klassischer Krappenfassung',
+    frage: 'Steingröße, Schliff, Farbe und Reinheit sowie die passende Fassung' },
+  colliers: { motiv: '„Nah am Herzen“', kurz: 'Anhänger an feiner Goldkette',
+    text: 'Anhänger mit gefasstem Stein an einer feinen Goldkette',
+    frage: 'Kettenlänge, Stein und Goldfarbe' }
+};
+const pieceOf = k => PIECES[k] || { motiv: '', kurz: 'Gemerkt aus der Kollektion', text: nameOf(k), frage: 'Ausführung und Preis' };
+
+function mailText() {
+  const n = wish.length;
+  const items = wish.map((k, i) => {
+    const p = pieceOf(k);
+    return `${i + 1}. ${nameOf(k)}${p.motiv ? ' – ' + p.motiv : ''}\n   ${p.text}.\n   Besonders interessieren mich: ${p.frage}.`;
+  }).join('\n\n');
+  const ring = wish.some(k => k === 'trauringe' || k === 'brillanten');
+  return [
+    GREETING, '',
+    `auf Ihrer Website habe ich mir ${n === 1 ? 'das folgende Stück' : `die folgenden ${['', '', 'zwei', 'drei'][n] || n} Stücke`} auf die Merkliste gesetzt und würde ${n === 1 ? 'es' : 'sie'} mir gern bei Ihnen ansehen:`, '',
+    items, '',
+    'Ich würde mich über eine persönliche Beratung freuen. Bitte teilen Sie mir mit, welche Termine bei Ihnen möglich sind. Gern dürfen Sie mir vorab auch eine erste Einschätzung zu Preisen und Lieferzeiten geben.', '',
+    'Meine Angaben für Ihre Rückmeldung:',
+    'Name: ',
+    'Telefon: ',
+    'Bevorzugte Filiale: Baden-Baden / Düsseldorf / Hildesheim',
+    'Wunschtermin (optional): ',
+    ...(ring ? ['Ringgröße (falls bekannt): '] : []), '',
+    'Vielen Dank im Voraus. Ich freue mich auf Ihre Antwort.', '',
+    'Mit freundlichen Grüßen', '',
+    '[Ihr Name]'
+  ].join('\n');
+}
 
 function badge(pop) {
   let b = $('.badge', wishBtn);
@@ -2002,12 +2050,14 @@ hero.addEventListener('click', e => {
 });
 
 /* Panel */
-const list = $('.panel-list', panelWrap), empty = $('.panel-empty', panelWrap), ask = $('#askBtn');
+const list = $('.panel-list', panelWrap), empty = $('.panel-empty', panelWrap), ask = $('#askBtn'), preview = $('.mail-preview', panelWrap);
 function renderPanel() {
   list.replaceChildren(...wish.map(k => {
     const li = document.createElement('li');
-    li.innerHTML = `<div><span class="n"></span><span class="k">Gemerkt aus der Kollektion</span></div><button class="rm" type="button">Entfernen</button>`;
+    li.innerHTML = `<div><span class="n"></span><span class="k"></span></div><button class="rm" type="button">Entfernen</button>`;
     $('.n', li).textContent = nameOf(k);
+    const p = pieceOf(k);
+    $('.k', li).textContent = p.motiv ? `${p.motiv} · ${p.kurz}` : p.kurz;
     const rm = $('.rm', li);
     rm.setAttribute('aria-label', `${nameOf(k)} entfernen`);
     rm.addEventListener('click', () => {
@@ -2017,8 +2067,11 @@ function renderPanel() {
     return li;
   }));
   empty.hidden = wish.length > 0;
-  const body = `Guten Tag,\n\nich interessiere mich für folgende Stücke:\n${wish.map(k => '– ' + nameOf(k)).join('\n')}\n\nBitte melden Sie sich bei mir für eine Beratung.\n\nViele Grüße`;
-  ask.href = wish.length ? `mailto:${MAIL}?subject=${encodeURIComponent('Beratung · Merkliste')}&body=${encodeURIComponent(body)}` : '#kontakt';
+  const body = wish.length ? mailText() : '';
+  const subject = `Beratungsanfrage zu meiner Merkliste (${wish.map(nameOf).join(', ')})`;
+  ask.href = wish.length ? `mailto:${MAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` : '#kontakt';
+  preview.hidden = !wish.length;
+  $('.mail-text', preview).textContent = body;
 }
 
 /* Fokus innerhalb eines Dialogs halten */
